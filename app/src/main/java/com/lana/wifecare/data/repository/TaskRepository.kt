@@ -1,0 +1,11 @@
+package com.lana.wifecare.data.repository
+
+import com.lana.wifecare.data.DailyCareTask
+import com.lana.wifecare.data.DataManager
+
+class TaskRepository(private val dataManager: DataManager) {
+    fun getDailyTasks(): List<DailyCareTask> = dataManager.getDailyTasks()
+    fun toggleTask(taskId: String): List<DailyCareTask> = dataManager.toggleTask(taskId)
+    fun addTask(title: String, category: String): List<DailyCareTask> = dataManager.addTask(title, category)
+    fun deleteTask(taskId: String): List<DailyCareTask> = dataManager.deleteTask(taskId)
+}

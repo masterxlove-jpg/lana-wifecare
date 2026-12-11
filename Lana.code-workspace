@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"java.jdt.ls.java.home": "C:\\Users\\namvt.PROPERWELL\\AppData\\Local\\Programs\\Microsoft\\jdk-17.0.10.7-hotspot",
+		"java.import.gradle.java.home": "C:\\Users\\namvt.PROPERWELL\\AppData\\Local\\Programs\\Microsoft\\jdk-17.0.10.7-hotspot",
+		"java.configuration.updateBuildConfiguration": "automatic"
+	}
+}

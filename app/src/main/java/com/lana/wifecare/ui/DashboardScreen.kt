@@ -1,0 +1,690 @@
+package com.lana.wifecare.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lana.wifecare.data.*
+import com.lana.wifecare.theme.*
+import com.lana.wifecare.ui.components.ConfirmDeleteDialog
+import com.lana.wifecare.ui.components.EmptyStateCard
+import com.lana.wifecare.viewmodel.DashboardViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DashboardScreen(
+    profile: WifeProfile,
+    onNavigateToCycle: () -> Unit,
+    onNavigateToProfile: () -> Unit,
+    onNavigateToAnniversary: () -> Unit,
+    onNavigateToToolkit: () -> Unit,
+    viewModel: DashboardViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(profile) {
+        viewModel.refresh(profile)
+    }
+
+    val tasks = uiState.tasks
+    val dayOfCycle = uiState.dayOfCycle
+    val cyclePhaseInfo = uiState.cyclePhaseInfo
+    val daysTogether = uiState.daysTogether
+    val upcomingAnniversary = uiState.upcomingAnniversary
+    val daysUntilUpcoming = uiState.daysUntilUpcoming
+
+    var showSosDialog by remember { mutableStateOf(false) }
+    var showAddTaskDialog by remember { mutableStateOf(false) }
+    var taskPendingDelete by remember { mutableStateOf<DailyCareTask?>(null) }
+    var newTaskTitle by rememberSaveable { mutableStateOf("") }
+    var newTaskCategory by rememberSaveable { mutableStateOf("Hàng ngày") }
+
+    val completedTasksCount = tasks.count { it.isCompleted }
+    val totalTasksCount = tasks.size
+    val taskProgress = if (totalTasksCount > 0) completedTasksCount.toFloat() / totalTasksCount else 0f
+
+    fun copyDrinkOrder() {
+        val summary = profile.drinkOrder.toOrderSummary()
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText("Wife Drink Order", summary)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(context, "Đã sao chép order đồ uống của vợ!", Toast.LENGTH_SHORT).show()
+    }
+
+    if (showSosDialog) {
+        SosDialog(onDismiss = { showSosDialog = false })
+    }
+
+    taskPendingDelete?.let { pending ->
+        ConfirmDeleteDialog(
+            title = "Xóa nhiệm vụ?",
+            message = "Bạn có chắc muốn xóa \"${pending.title}\" khỏi danh sách chăm sóc vợ?",
+            onConfirm = { viewModel.deleteTask(pending.id) },
+            onDismiss = { taskPendingDelete = null }
+        )
+    }
+
+    if (showAddTaskDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddTaskDialog = false },
+            title = { Text("Thêm việc chăm sóc vợ", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = newTaskTitle,
+                        onValueChange = { newTaskTitle = it },
+                        label = { Text("Nội dung công việc") },
+                        placeholder = { Text("Ví dụ: Mua hoa tươi, bóp chân cho vợ...") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = newTaskCategory,
+                        onValueChange = { newTaskCategory = it },
+                        label = { Text("Thời điểm / Phân loại") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (newTaskTitle.isNotBlank()) {
+                            viewModel.addTask(newTaskTitle.trim(), newTaskCategory.trim())
+                            newTaskTitle = ""
+                            showAddTaskDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                ) {
+                    Text("Thêm")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddTaskDialog = false }) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SurfaceBackground),
+        contentPadding = PaddingValues(bottom = 24.dp)
+    ) {
+        if (!profile.isProfileComplete()) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = CardBackground,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    shadowElevation = 2.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("🧩", fontSize = 32.sp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Chưa có hồ sơ vợ yêu",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Lana cần tên và ngày sinh của vợ để hiển thị dashboard, kỷ niệm và lời nhắn phù hợp.",
+                            color = TextSecondary,
+                            fontSize = 13.sp
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(
+                            onClick = { onNavigateToProfile() },
+                            colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                        ) {
+                            Text("Cập nhật hồ sơ")
+                        }
+                    }
+                }
+            }
+            return@LazyColumn
+        }
+
+        // Top Header Banner with Gradient
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(RosePrimary, RoseDark)
+                        )
+                    )
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "Xin chào Chồng Yêu! 👋",
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontSize = 14.sp
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Hôm nay chăm ${profile.nickname}",
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        // Heart Badge
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.2f),
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clickable { onNavigateToProfile() }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(profile.avatarEmoji, fontSize = 24.sp)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Days in love banner
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.White.copy(alpha = 0.18f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("❤️", fontSize = 18.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Đã đồng hành bên nhau",
+                                    color = Color.White,
+                                    fontSize = 13.sp
+                                )
+                            }
+                            Text(
+                                text = "$daysTogether ngày",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Emergency SOS Button
+        item {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = RedAlert,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .clickable { showSosDialog = true },
+                shadowElevation = 3.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("🚨", fontSize = 18.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "NÚT KHẨN CẤP: VỢ ĐANG GIẬN!",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            Text(
+                                text = "Bấm ngay để xem bí kíp hạ hỏa & làm hòa thần tốc",
+                                color = Color.White.copy(alpha = 0.85f),
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                    Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = CardBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clickable { onNavigateToToolkit() },
+                shadowElevation = 2.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(RoseSoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("💌", fontSize = 18.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Bí kíp yêu vợ",
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary,
+                                fontSize = 14.sp
+                            )
+                            Text(
+                                text = "Mẹo dịu tâm trạng, làm vợ thấy được yêu thương",
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                    Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = RosePrimary, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+
+        // Real-time Cycle & Mood Status Card
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = CardBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clickable { onNavigateToCycle() },
+                shadowElevation = 2.dp
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(cyclePhaseInfo.emoji, fontSize = 24.sp)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(
+                                    text = cyclePhaseInfo.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = RoseDark
+                                )
+                                Text(
+                                    text = "Ngày ${dayOfCycle} · ${cyclePhaseInfo.durationText}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = RoseSoft
+                        ) {
+                            Text(
+                                text = "Chi tiết >",
+                                color = RosePrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = DividerColor)
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = "💡 Lời nhắc người chồng hôm nay:",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = cyclePhaseInfo.husbandAdvice,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = SurfaceBackground,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("🍲", fontSize = 16.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Nên tẩm bổ: " + cyclePhaseInfo.recommendedFoods,
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Quick Drink Order Card (One-click Copy)
+        item {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = CardBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                shadowElevation = 2.dp
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("🧋", fontSize = 22.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Đồ uống chuẩn bài của vợ",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Button(
+                            onClick = { copyDrinkOrder() },
+                            colors = ButtonDefaults.buttonColors(containerColor = PeachAccent),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Copy Order", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = profile.drinkOrder.drinkName,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "• Đường: ${profile.drinkOrder.sugarLevel} | Đá: ${profile.drinkOrder.iceLevel}",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    Text(
+                        text = "• Topping: ${profile.drinkOrder.toppings}",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    Text(
+                        text = "• Ghi chú: ${profile.drinkOrder.specialNote}",
+                        fontSize = 12.sp,
+                        color = TextMuted
+                    )
+                }
+            }
+        }
+
+        // Upcoming Anniversary Teaser Card
+        item {
+            if (upcomingAnniversary != null) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = CardBackground,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .clickable { onNavigateToAnniversary() },
+                    shadowElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(RoseSoft),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("🎉", fontSize = 22.sp)
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = "Dịp kỷ niệm sắp tới",
+                                    fontSize = 12.sp,
+                                    color = TextSecondary
+                                )
+                                Text(
+                                    text = upcomingAnniversary.title,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "Gợi ý: " + upcomingAnniversary.giftIdea,
+                                    fontSize = 12.sp,
+                                    color = RosePrimary,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "Còn",
+                                fontSize = 11.sp,
+                                color = TextMuted
+                            )
+                            Text(
+                                text = "$daysUntilUpcoming ngày",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = RoseDark
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Daily Husband Care Checklist Header
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("📋", fontSize = 20.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Nhiệm vụ Yêu Vợ hôm nay",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    TextButton(onClick = { showAddTaskDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = RosePrimary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text("Thêm việc", color = RosePrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Progress Bar
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    LinearProgressIndicator(
+                        progress = { taskProgress },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = RosePrimary,
+                        trackColor = DividerColor
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "$completedTasksCount/$totalTasksCount việc",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary
+                    )
+                }
+            }
+        }
+
+        // Checklist Items
+        if (tasks.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    emoji = "📋",
+                    title = "Chưa có nhiệm vụ nào hôm nay",
+                    subtitle = "Thêm những việc nhỏ hàng ngày để chăm sóc và làm vợ bất ngờ!",
+                    actionLabel = "+ Thêm việc chăm sóc vợ",
+                    onAction = { showAddTaskDialog = true },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                )
+            }
+        } else {
+            items(tasks) { task ->
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (task.isCompleted) RoseSoft.copy(alpha = 0.5f) else CardBackground,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 3.dp)
+                        .clickable { viewModel.toggleTask(task.id) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = task.isCompleted,
+                            onCheckedChange = { viewModel.toggleTask(task.id) },
+                            colors = CheckboxDefaults.colors(checkedColor = RosePrimary)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = task.title,
+                                fontSize = 14.sp,
+                                fontWeight = if (task.isCompleted) FontWeight.Normal else FontWeight.Medium,
+                                color = if (task.isCompleted) TextMuted else TextPrimary
+                            )
+                            Text(
+                                text = task.category,
+                                fontSize = 11.sp,
+                                color = TextSecondary
+                            )
+                        }
+                        IconButton(
+                            onClick = { taskPendingDelete = task },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa", tint = TextMuted, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

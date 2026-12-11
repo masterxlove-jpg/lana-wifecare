@@ -1,0 +1,1199 @@
+=== Lana release evidence - 2026-12-11 ===
+
+Command:
+.\gradlew.bat clean lintDebug testDebugUnitTest assembleDebug
+
+Result:
+- Exit code: 0
+- Duration: 2m 46s
+- BUILD SUCCESSFUL
+- Lint debug: 0 errors (report: app/build/reports/lint-results-debug.html)
+- Unit test: 27/27 pass; 0 failures; 0 errors
+- 53 actionable tasks; 53 executed
+- Debug assemble: BUILD SUCCESSFUL
+- APK: app/build/outputs/apk/debug/app-debug.apk
+
+Unit test suites:
+- DataManagerProfileSyncTest: 20 tests
+- DateValidationTest: 3 tests
+- CycleCalculationTest: 3 tests
+- AnniversaryMergeTest: 1 test
+
+=== Previous evidence / source snapshot follows ===
+
+=== DataManager.kt ===
+
+package com.lana.wifecare.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+class DataManager(context: Context) {
+    companion object {
+        private const val PREFS_VERSION = 1
+        private const val PREFS_VERSION_KEY = "prefs_version"
+        private const val PROFILE_KEY = "key_profile"
+        private const val PROFILE_BACKUP_KEY = "key_profile_backup_v1"
+
+        private fun legacySampleProfile(): WifeProfile {
+            return WifeProfile(
+                fullName = "Vợ yêu",
+                nickname = "Em",
+                birthday = "2001-11-17",
+                weddingDate = "2024-11-17",
+                datingStartDate = "2022-11-17",
+                favoriteFoods = "Món ăn yêu thích của em",
+                dislikesAndAllergies = "Không có thông tin cần thiết",
+                favoriteLipsticks = "Son màu yêu thích",
+                favoritePerfume = "Nước hoa yêu thích",
+                drinkOrder = DrinkOrder(
+                    drinkName = "Trà sữa Ô Long Nướng",
+                    sugarLevel = "50% (Ít đường)",
+                    iceLevel = "70% (Vừa đá)",
+                    toppings = "Trân châu đen + Pudding trứng",
+                    brand = "Phúc Long / Koi Thé / Mixue",
+                    specialNote = "Luôn dặn quán bỏ thêm ống hút to"
+                ),
+                sizes = BodySizes(
+                    shirtDressSize = "Size M (hoặc S form rộng)",
+                    shoeSize = "Size 37 (23.5 cm)",
+                    ringSize = "Size 11 (Chu vi ngón 51mm)",
+                    pantsSize = "Size 27 (Vòng eo 66-68cm)",
+                    heightWeight = "1m60 - 48kg"
+                ),
+                generalNotes = "Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            )
+        }
+
+        private fun legacyDatesMatch(dateSet: List<String>): Boolean {
+            val parsed = dateSet.filter { it.isNotBlank() }
+                .mapNotNull { runCatching { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) }.getOrNull() }
+            if (parsed.size < 3) return false
+
+            val monthDaySet = parsed.map { it.dayOfMonth to it.monthValue }.toSet()
+            return monthDaySet.size == 1
+        }
+
+        private fun legacySampleCycleData(): CycleData {
+            return CycleData(
+                lastPeriodDate = "2024-11-17",
+                cycleLengthDays = 28,
+                periodDurationDays = 5,
+                currentMood = "",
+                notes = ""
+            )
+        }
+
+        private fun isLegacySampleCycleData(data: CycleData): Boolean {
+            val sample = legacySampleCycleData()
+            return data.lastPeriodDate == sample.lastPeriodDate &&
+                data.cycleLengthDays == sample.cycleLengthDays &&
+                data.periodDurationDays == sample.periodDurationDays
+        }
+
+        fun isLegacySampleProfile(profile: WifeProfile): Boolean {
+            val sample = legacySampleProfile()
+            val textsMatch = profile.fullName.trim().equals(sample.fullName, ignoreCase = true) &&
+                profile.nickname.trim().equals(sample.nickname, ignoreCase = true) &&
+                profile.favoriteFoods.trim().equals(sample.favoriteFoods, ignoreCase = true) &&
+                profile.generalNotes.trim().equals(sample.generalNotes, ignoreCase = true) &&
+                profile.drinkOrder == sample.drinkOrder &&
+                profile.sizes == sample.sizes
+
+            return textsMatch && legacyDatesMatch(
+                listOf(
+                    profile.birthday,
+                    profile.weddingDate,
+                    profile.datingStartDate
+                )
+            )
+        }
+
+        private fun isGeneratedProfileAnniversary(item: AnniversaryItem, profile: WifeProfile): Boolean {
+            val generatedDates = profileAnniversaryItems(profile).map { it.date }.toSet()
+            val normalized = item.title.trim().lowercase()
+            val category = item.category.trim().lowercase()
+            val matchesGeneratedTitle = normalized in setOf(
+                "kỷ niệm ngày cưới",
+                "sinh nhật vợ yêu",
+                "ngày chính thức yêu nhau",
+                "ngày cưới",
+                "sinh nhật",
+                "ngày sinh nhật"
+            ) || normalized.contains("kỷ niệm ngày cưới") ||
+                normalized.contains("sinh nhật vợ yêu") ||
+                normalized.contains("ngày chính thức yêu nhau") ||
+                normalized.contains("ngày yêu nhau") ||
+                normalized.contains("yêu nhau")
+            val matchesGeneratedCategory = category == "cưới" || category == "sinh nhật" || category == "tình yêu"
+            return matchesGeneratedTitle || (item.date.isNotBlank() && item.date in generatedDates && matchesGeneratedCategory)
+        }
+
+        private fun profileAnniversaryItems(profile: WifeProfile): List<AnniversaryItem> {
+            val items = mutableListOf<AnniversaryItem>()
+            if (profile.weddingDate.isNotBlank()) {
+                items += AnniversaryItem(
+                    title = "Kỷ niệm Ngày Cưới",
+                    date = profile.weddingDate,
+                    category = "Cưới",
+                    giftIdea = "Bữa tối lãng mạn tại nhà hàng view đẹp + Bó hoa hồng nhung",
+                    note = "Ngày thiêng liêng nhất đời mình. Chuẩn bị quà trước ít nhất 1 tuần!",
+                    source = AnniversarySource.PROFILE
+                )
+            }
+            if (profile.birthday.isNotBlank()) {
+                items += AnniversaryItem(
+                    title = "Sinh nhật Vợ Yêu",
+                    date = profile.birthday,
+                    category = "Sinh nhật",
+                    giftIdea = "Món đồ trong Wishlist vợ từng thích + Bánh kem yến mạch",
+                    note = "Dành trọn vẹn cả ngày cho nàng, cấm bận việc đột xuất!",
+                    source = AnniversarySource.PROFILE
+                )
+            }
+            if (profile.datingStartDate.isNotBlank()) {
+                items += AnniversaryItem(
+                    title = "Ngày Chính Thức Yêu Nhau",
+                    date = profile.datingStartDate,
+                    category = "Tình yêu",
+                    giftIdea = "Tái hiện lại buổi hẹn hò đầu tiên tại quán cà phê cũ",
+                    note = "Nhớ cảm giác rung động lần đầu nắm tay em.",
+                    source = AnniversarySource.PROFILE
+                )
+            }
+            return items
+        }
+
+        fun mergeAnniversariesWithProfile(
+            profile: WifeProfile,
+            existingItems: List<AnniversaryItem>
+        ): List<AnniversaryItem> {
+            val profileGenerated = profileAnniversaryItems(profile)
+            val generatedDates = profileGenerated.map { it.date }.toSet()
+
+            val filtered = existingItems.filterNot { item ->
+                item.source == AnniversarySource.PROFILE ||
+                    isGeneratedProfileAnniversary(item, profile)
+            }
+
+            val merged = mutableListOf<AnniversaryItem>()
+            merged.addAll(profileGenerated)
+            merged.addAll(filtered)
+            return merged.distinctBy { "${it.title}|${it.date}|${it.category}|${it.source}" }
+        }
+    }
+
+    private val prefs: SharedPreferences = context.getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+    private val gson = Gson()
+    private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+    init {
+        migratePrefsIfNeeded()
+    }
+
+    private fun migratePrefsIfNeeded() {
+        val currentVersion = prefs.getInt(PREFS_VERSION_KEY, 0)
+        if (currentVersion >= PREFS_VERSION) return
+
+        val profileJson = prefs.getString(PROFILE_KEY, null)
+        if (!profileJson.isNullOrBlank() && prefs.getString(PROFILE_BACKUP_KEY, null) == null) {
+            prefs.edit().putString(PROFILE_BACKUP_KEY, profileJson).apply()
+        }
+        prefs.edit().putInt(PREFS_VERSION_KEY, PREFS_VERSION).apply()
+    }
+
+    private fun backupJsonWithKey(key: String, rawJson: String) {
+        if (rawJson.isBlank()) return
+        val backupKey = "${key}_backup_v1"
+        if (prefs.getString(backupKey, null) == null) {
+            prefs.edit().putString(backupKey, rawJson).apply()
+        }
+    }
+
+    private fun backupProfileJson(rawJson: String) {
+        if (rawJson.isBlank()) return
+        if (prefs.getString(PROFILE_BACKUP_KEY, null) == null) {
+            prefs.edit().putString(PROFILE_BACKUP_KEY, rawJson).apply()
+        }
+    }
+
+    private fun parseStoredAnniversaries(rawJson: String): List<AnniversaryItem> {
+        return try {
+            val array = JsonParser.parseString(rawJson).asJsonArray
+            array.map { element ->
+                val obj = element.asJsonObject
+                val source = obj.get("source")?.asString?.lowercase()
+                AnniversaryItem(
+                    id = obj.get("id")?.asString ?: java.util.UUID.randomUUID().toString(),
+                    title = obj.get("title")?.asString.orEmpty(),
+                    date = obj.get("date")?.asString.orEmpty(),
+                    category = obj.get("category")?.asString.orEmpty(),
+                    reminderDaysBefore = obj.get("reminderDaysBefore")?.asInt ?: 7,
+                    giftIdea = obj.get("giftIdea")?.asString.orEmpty(),
+                    note = obj.get("note")?.asString.orEmpty(),
+                    source = when (source) {
+                        "profile" -> AnniversarySource.PROFILE
+                        else -> AnniversarySource.CUSTOM
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun isLegacyGeneratedAnniversary(item: AnniversaryItem): Boolean {
+        val sample = legacySampleProfile()
+        val legacyDates = setOf(sample.birthday, sample.weddingDate, sample.datingStartDate)
+        val normalizedTitle = item.title.trim().lowercase()
+        val normalizedCategory = item.category.trim().lowercase()
+        val matchesGeneratedTitles = normalizedTitle in setOf(
+            "kỷ niệm ngày cưới",
+            "sinh nhật vợ yêu",
+            "ngày chính thức yêu nhau",
+            "kỷ niệm ngày cưới ",
+            "ngày cưới",
+            "sinh nhật"
+        )
+        val matchesGeneratedCategories = normalizedCategory in setOf("cưới", "sinh nhật", "tình yêu")
+        return (matchesGeneratedTitles || matchesGeneratedCategories) && item.date in legacyDates
+    }
+
+    private fun clearLegacyData() {
+        val anniversaryJson = prefs.getString("key_anniversaries", null)
+        if (!anniversaryJson.isNullOrBlank()) {
+            backupJsonWithKey("key_anniversaries", anniversaryJson)
+            val items = parseStoredAnniversaries(anniversaryJson)
+                .filterNot { item ->
+                    item.date.isNotBlank() &&
+                        item.title.trim().lowercase() in setOf(
+                            "kỷ niệm ngày cưới",
+                            "sinh nhật vợ yêu",
+                            "ngày chính thức yêu nhau",
+                            "ngày cưới",
+                            "sinh nhật"
+                        ) &&
+                        item.date in setOf("2001-11-17", "2022-11-17", "2024-11-17")
+                }
+            prefs.edit().putString("key_anniversaries", gson.toJson(items)).apply()
+        }
+
+        val cycleJson = prefs.getString("key_cycle", null)
+        if (!cycleJson.isNullOrBlank()) {
+            backupJsonWithKey("key_cycle", cycleJson)
+            val cycle = gson.fromJson(cycleJson, CycleData::class.java)
+            if (cycle != null && isLegacySampleCycleData(cycle)) {
+                prefs.edit().remove("key_cycle").apply()
+            }
+        }
+
+        val profileJson = prefs.getString(PROFILE_KEY, null)
+        if (!profileJson.isNullOrBlank()) {
+            backupProfileJson(profileJson)
+            prefs.edit().remove(PROFILE_KEY).apply()
+        }
+    }
+
+    private fun recoverPartialProfile(rawJson: String): WifeProfile {
+        return try {
+            val obj = JsonParser.parseString(rawJson).asJsonObject
+            val stringValue: (String) -> String = { key ->
+                val element = obj.get(key)
+                if (element == null || element.isJsonNull) "" else element.asString.trim()
+            }
+            val drinkObj = obj.get("drinkOrder")?.takeIf { it.isJsonObject }?.asJsonObject
+            val sizesObj = obj.get("sizes")?.takeIf { it.isJsonObject }?.asJsonObject
+
+            WifeProfile(
+                fullName = stringValue("fullName"),
+                nickname = stringValue("nickname"),
+                birthday = stringValue("birthday"),
+                weddingDate = stringValue("weddingDate"),
+                datingStartDate = stringValue("datingStartDate"),
+                avatarEmoji = stringValue("avatarEmoji").ifBlank { "👸" },
+                favoriteFoods = stringValue("favoriteFoods"),
+                dislikesAndAllergies = stringValue("dislikesAndAllergies"),
+                favoriteLipsticks = stringValue("favoriteLipsticks"),
+                favoritePerfume = stringValue("favoritePerfume"),
+                generalNotes = stringValue("generalNotes"),
+                drinkOrder = drinkObj?.let { drinkObject ->
+                    DrinkOrder(
+                        drinkName = drinkObject.get("drinkName")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        sugarLevel = drinkObject.get("sugarLevel")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        iceLevel = drinkObject.get("iceLevel")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        toppings = drinkObject.get("toppings")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        brand = drinkObject.get("brand")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        specialNote = drinkObject.get("specialNote")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty()
+                    )
+                } ?: DrinkOrder(),
+                sizes = sizesObj?.let { sizesObject ->
+                    BodySizes(
+                        shirtDressSize = sizesObject.get("shirtDressSize")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        shoeSize = sizesObject.get("shoeSize")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        ringSize = sizesObject.get("ringSize")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        pantsSize = sizesObject.get("pantsSize")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty(),
+                        heightWeight = sizesObject.get("heightWeight")?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty()
+                    )
+                } ?: BodySizes()
+            )
+        } catch (e: Exception) {
+            WifeProfile()
+        }
+    }
+
+    fun getProfile(): WifeProfile {
+        val json = prefs.getString(PROFILE_KEY, null)
+        if (json == null) return WifeProfile()
+
+        return try {
+            val raw = gson.fromJson(json, WifeProfile::class.java)
+            val profile = raw ?: WifeProfile()
+            val normalized = profile.copy(
+                fullName = profile.fullName.trim(),
+                nickname = profile.nickname.trim(),
+                birthday = profile.birthday.trim(),
+                weddingDate = profile.weddingDate.trim(),
+                datingStartDate = profile.datingStartDate.trim(),
+                favoriteFoods = profile.favoriteFoods.trim(),
+                dislikesAndAllergies = profile.dislikesAndAllergies.trim(),
+                favoriteLipsticks = profile.favoriteLipsticks.trim(),
+                favoritePerfume = profile.favoritePerfume.trim(),
+                generalNotes = profile.generalNotes.trim(),
+                drinkOrder = profile.drinkOrder.copy(
+                    drinkName = profile.drinkOrder.drinkName.trim(),
+                    sugarLevel = profile.drinkOrder.sugarLevel.trim(),
+                    iceLevel = profile.drinkOrder.iceLevel.trim(),
+                    toppings = profile.drinkOrder.toppings.trim(),
+                    brand = profile.drinkOrder.brand.trim(),
+                    specialNote = profile.drinkOrder.specialNote.trim()
+                ),
+                sizes = profile.sizes.copy(
+                    shirtDressSize = profile.sizes.shirtDressSize.trim(),
+                    shoeSize = profile.sizes.shoeSize.trim(),
+                    ringSize = profile.sizes.ringSize.trim(),
+                    pantsSize = profile.sizes.pantsSize.trim(),
+                    heightWeight = profile.sizes.heightWeight.trim()
+                )
+            )
+
+            if (isLegacySampleProfile(normalized)) {
+                backupProfileJson(json)
+                clearLegacyData()
+                return WifeProfile()
+            }
+            normalized
+        } catch (e: Exception) {
+            backupProfileJson(json)
+            recoverPartialProfile(json)
+        }
+    }
+
+    fun saveProfile(profile: WifeProfile) {
+        prefs.edit().putString(PROFILE_KEY, gson.toJson(profile)).apply()
+    }
+
+    fun getCycleData(): CycleData {
+        val json = prefs.getString("key_cycle", null)
+        return if (json != null) {
+            try {
+                gson.fromJson(json, CycleData::class.java) ?: CycleData()
+            } catch (e: Exception) {
+                CycleData()
+            }
+        } else {
+            CycleData()
+        }
+    }
+
+    fun saveCycleData(cycleData: CycleData) {
+        prefs.edit().putString("key_cycle", gson.toJson(cycleData)).apply()
+    }
+
+    fun getDailyTasks(): List<DailyCareTask> {
+        val json = prefs.getString("key_tasks", null)
+        return if (json != null) {
+            try {
+                val type = object : TypeToken<List<DailyCareTask>>() {}.type
+                gson.fromJson(json, type) ?: emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+    }
+
+    fun saveDailyTasks(tasks: List<DailyCareTask>) {
+        prefs.edit().putString("key_tasks", gson.toJson(tasks)).apply()
+    }
+
+    fun toggleTask(taskId: String): List<DailyCareTask> {
+        val list = getDailyTasks().map {
+            if (it.id == taskId) it.copy(isCompleted = !it.isCompleted) else it
+        }
+        saveDailyTasks(list)
+        return list
+    }
+
+    fun addTask(title: String, category: String): List<DailyCareTask> {
+        val list = getDailyTasks().toMutableList()
+        list.add(DailyCareTask(title = title, category = category))
+        saveDailyTasks(list)
+        return list
+    }
+
+    fun deleteTask(taskId: String): List<DailyCareTask> {
+        val list = getDailyTasks().filter { it.id != taskId }
+        saveDailyTasks(list)
+        return list
+    }
+
+    fun getAnniversaries(): List<AnniversaryItem> {
+        val profile = getProfile()
+        val json = prefs.getString("key_anniversaries", null)
+        val storedItems = if (json != null) {
+            try {
+                val type = object : TypeToken<List<AnniversaryItem>>() {}.type
+                gson.fromJson<List<AnniversaryItem>>(json, type) ?: emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+
+        val merged = mergeAnniversariesWithProfile(profile, storedItems)
+        if (merged != storedItems) {
+            saveAnniversaries(merged)
+        }
+        return merged
+    }
+
+    fun saveAnniversaries(items: List<AnniversaryItem>) {
+        prefs.edit().putString("key_anniversaries", gson.toJson(items)).apply()
+    }
+
+    fun syncAnniversariesWithProfile(profile: WifeProfile): List<AnniversaryItem> {
+        val storedItems = try {
+            val json = prefs.getString("key_anniversaries", null)
+            if (json != null) {
+                val type = object : TypeToken<List<AnniversaryItem>>() {}.type
+                gson.fromJson<List<AnniversaryItem>>(json, type) ?: emptyList()
+            } else {
+                emptyList()
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+
+        val merged = mergeAnniversariesWithProfile(profile, storedItems)
+        saveAnniversaries(merged)
+        return merged
+    }
+
+    fun addAnniversary(title: String, date: String, category: String, giftIdea: String, note: String): List<AnniversaryItem> {
+        if (title.isBlank() || date.isBlank()) return getAnniversaries()
+        val list = getAnniversaries().toMutableList()
+        list.add(
+            AnniversaryItem(
+                title = title.trim(),
+                date = date.trim(),
+                category = category.trim().ifBlank { "Kỷ niệm" },
+                giftIdea = giftIdea.trim(),
+                note = note.trim(),
+                source = AnniversarySource.CUSTOM
+            )
+        )
+        saveAnniversaries(list)
+        return list
+    }
+
+    fun deleteAnniversary(id: String): List<AnniversaryItem> {
+        val list = getAnniversaries().filter { it.id != id }
+        saveAnniversaries(list)
+        return list
+    }
+
+    fun getWishlist(): List<WishlistItem> {
+        val json = prefs.getString("key_wishlist", null)
+        return if (json != null) {
+            try {
+                val type = object : TypeToken<List<WishlistItem>>() {}.type
+                gson.fromJson(json, type) ?: emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+    }
+
+    fun saveWishlist(items: List<WishlistItem>) {
+        prefs.edit().putString("key_wishlist", gson.toJson(items)).apply()
+    }
+
+    fun addWishlistItem(title: String, estimatedPrice: String, category: String, note: String): List<WishlistItem> {
+        val list = getWishlist().toMutableList()
+        list.add(WishlistItem(title = title, estimatedPrice = estimatedPrice, category = category, note = note))
+        saveWishlist(list)
+        return list
+    }
+
+    fun toggleWishlistItem(id: String): List<WishlistItem> {
+        val list = getWishlist().map {
+            if (it.id == id) it.copy(isPurchased = !it.isPurchased) else it
+        }
+        saveWishlist(list)
+        return list
+    }
+
+    fun deleteWishlistItem(id: String): List<WishlistItem> {
+        val list = getWishlist().filter { it.id != id }
+        saveWishlist(list)
+        return list
+    }
+
+    fun getGiftRecords(): List<GiftRecord> {
+        val json = prefs.getString("key_gifts", null)
+        return if (json != null) {
+            try {
+                val type = object : TypeToken<List<GiftRecord>>() {}.type
+                gson.fromJson(json, type) ?: emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+    }
+
+    fun saveGiftRecords(records: List<GiftRecord>) {
+        prefs.edit().putString("key_gifts", gson.toJson(records)).apply()
+    }
+
+    fun addGiftRecord(occasion: String, giftName: String, year: String, reaction: String): List<GiftRecord> {
+        val list = getGiftRecords().toMutableList()
+        list.add(GiftRecord(occasion = occasion, giftName = giftName, year = year, reaction = reaction))
+        saveGiftRecords(list)
+        return list
+    }
+
+    data class ProfileDisplaySummary(
+        val nickname: String,
+        val displayName: String,
+        val daysTogether: Long,
+        val upcomingAnniversaryTitle: String?,
+        val daysUntilUpcoming: Long
+    )
+
+    fun buildProfileDisplaySummary(profile: WifeProfile, anniversaries: List<AnniversaryItem>): ProfileDisplaySummary {
+        val nickname = profile.nickname.ifBlank { "vợ yêu" }
+        val upcoming = anniversaries
+            .filter { it.date.isNotBlank() }
+            .minByOrNull { calculateDaysUntilNextAnniversary(it.date) }
+        val daysUntil = upcoming?.let { calculateDaysUntilNextAnniversary(it.date) } ?: 0L
+        return ProfileDisplaySummary(
+            nickname = nickname,
+            displayName = profile.displayName(),
+            daysTogether = calculateDaysTogether(profile.datingStartDate),
+            upcomingAnniversaryTitle = upcoming?.title,
+            daysUntilUpcoming = daysUntil
+        )
+    }
+
+    fun calculateDaysTogether(startDateStr: String): Long {
+        return try {
+            val startDate = LocalDate.parse(startDateStr, dateFormatter)
+            val today = LocalDate.now()
+            ChronoUnit.DAYS.between(startDate, today)
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    fun calculateDaysUntilNextAnniversary(dateStr: String): Long {
+        return try {
+            val originalDate = LocalDate.parse(dateStr, dateFormatter)
+            val today = LocalDate.now()
+
+            var nextOccurrence = if (originalDate.monthValue == 2 && originalDate.dayOfMonth == 29 && !today.isLeapYear) {
+                LocalDate.of(today.year, 2, 28)
+            } else {
+                originalDate.withYear(today.year)
+            }
+
+            if (nextOccurrence.isBefore(today)) {
+                nextOccurrence = nextOccurrence.plusYears(1)
+            }
+            ChronoUnit.DAYS.between(today, nextOccurrence)
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    fun calculateCycleInfo(cycleData: CycleData): Pair<Int, CyclePhaseInfo> {
+        if (!cycleData.isComplete()) {
+            return 0 to CyclePhaseInfo(
+                type = CyclePhaseType.LUTEAL_PMS,
+                title = "Chưa có dữ liệu chu kỳ",
+                emoji = "📝",
+                durationText = "Cập nhật chu kỳ để thấy giai đoạn hiện tại",
+                wifeState = "Chưa có đủ dữ liệu để phân tích tâm lý và kỳ kinh.",
+                husbandAdvice = "Hãy cập nhật ngày hành kinh gần nhất và độ dài chu kỳ của vợ để Lana hỗ trợ đúng hơn.",
+                carePriority = "Cần nhập dữ liệu trước",
+                recommendedFoods = "Thông tin dinh dưỡng sẽ xuất hiện sau khi hồ sơ chu kỳ được cập nhật."
+            )
+        }
+
+        val lastDate = LocalDate.parse(cycleData.lastPeriodDate, dateFormatter)
+        val today = LocalDate.now()
+        val diff = ChronoUnit.DAYS.between(lastDate, today).toInt()
+        val normalized = ((diff % cycleData.cycleLengthDays) + cycleData.cycleLengthDays) % cycleData.cycleLengthDays
+        val dayOfCycle = if (normalized == 0) cycleData.cycleLengthDays else normalized
+        val phaseInfo = ToolkitGenerator.getCyclePhaseInfo(dayOfCycle)
+        return Pair(dayOfCycle, phaseInfo)
+    }
+
+    fun predictNextPeriodDate(cycleData: CycleData): String {
+        if (!cycleData.isComplete()) return ""
+        return try {
+            val lastDate = LocalDate.parse(cycleData.lastPeriodDate, dateFormatter)
+            val nextDate = lastDate.plusDays(cycleData.cycleLengthDays.toLong())
+            nextDate.format(dateFormatter)
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    fun predictOvulationDate(cycleData: CycleData): String {
+        if (!cycleData.isComplete()) return ""
+        return try {
+            val lastDate = LocalDate.parse(cycleData.lastPeriodDate, dateFormatter)
+            val ovulationDate = lastDate.plusDays((cycleData.cycleLengthDays - 14).toLong())
+            ovulationDate.format(dateFormatter)
+        } catch (e: Exception) {
+            ""
+        }
+    }
+}
+
+=== DataManagerProfileSyncTest.kt ===
+
+package com.lana.wifecare.data
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class DataManagerProfileSyncTest {
+    private fun newDataManager(): DataManager {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        return DataManager(context)
+    }
+
+    @Test
+    fun syncAnniversariesWithProfile_usesLatestWeddingDate() {
+        val existing = listOf(
+            AnniversaryItem(
+                title = "Kỷ niệm Ngày Cưới",
+                date = "2023-11-20",
+                category = "Cưới",
+                giftIdea = "Old idea",
+                note = "Old note"
+            ),
+            AnniversaryItem(
+                title = "Sinh nhật Vợ Yêu",
+                date = "1997-08-20",
+                category = "Sinh nhật",
+                giftIdea = "Gift",
+                note = "Note"
+            )
+        )
+
+        val updatedProfile = WifeProfile(
+            birthday = "1997-08-20",
+            weddingDate = "2026-06-15",
+            datingStartDate = "2019-05-12"
+        )
+        val synced = DataManager.mergeAnniversariesWithProfile(updatedProfile, existing)
+
+        assertEquals(3, synced.size)
+        assertTrue(synced.any { it.category == "Cưới" && it.date == "2026-06-15" })
+        assertEquals(1, synced.count { it.category == "Cưới" })
+    }
+
+    @Test
+    fun getProfile_keepsRealProfileWhenOnlySampleFieldsOverlap() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val realProfile = WifeProfile(
+            fullName = "Lan Anh",
+            nickname = "Em",
+            birthday = "1997-08-20",
+            weddingDate = "2026-06-15",
+            datingStartDate = "2019-05-12",
+            favoriteFoods = "Món ăn yêu thích của em",
+            generalNotes = "Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+        )
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(realProfile)).commit()
+
+        val profile = dm.getProfile()
+
+        assertEquals("Lan Anh", profile.fullName)
+        assertTrue(profile.isProfileComplete())
+        assertFalse(profile.fullName.equals("Vợ yêu", ignoreCase = true))
+    }
+
+    @Test
+    fun getProfile_keepsUserProfileWhenSampleNameButDatesAreUpdated() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val realProfile = WifeProfile(
+            fullName = "Vợ yêu",
+            nickname = "Em",
+            birthday = "1997-08-20",
+            weddingDate = "2026-06-15",
+            datingStartDate = "2019-05-12",
+            favoriteFoods = "Món ăn yêu thích của em",
+            generalNotes = "Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+        )
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(realProfile)).commit()
+
+        val profile = dm.getProfile()
+
+        assertEquals("1997-08-20", profile.birthday)
+        assertEquals("2026-06-15", profile.weddingDate)
+        assertEquals("2019-05-12", profile.datingStartDate)
+        assertFalse(DataManager.isLegacySampleProfile(profile))
+    }
+
+    @Test
+    fun getProfile_keepsValidProfileWithNicknameEm() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val validProfile = WifeProfile(
+            fullName = "Lan",
+            nickname = "Em",
+            birthday = "1998-02-15",
+            weddingDate = "2021-12-30",
+            datingStartDate = "2019-05-12"
+        )
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(validProfile)).commit()
+
+        val profile = dm.getProfile()
+
+        assertEquals("Lan", profile.fullName)
+        assertEquals("Em", profile.nickname)
+        assertTrue(profile.isProfileComplete())
+        assertFalse(DataManager.isLegacySampleProfile(profile))
+    }
+
+    @Test
+    fun getProfile_migratesLegacySampleAcrossDifferentYears() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val legacyPayloads = listOf(
+            """
+            {
+              "fullName":"Vợ yêu",
+              "nickname":"Em",
+              "birthday":"2001-11-17",
+              "weddingDate":"2023-11-17",
+              "datingStartDate":"2022-11-17",
+              "favoriteFoods":"Món ăn yêu thích của em",
+              "dislikesAndAllergies":"Không có thông tin cần thiết",
+              "favoritePerfume":"Nước hoa yêu thích",
+              "drinkOrder":{"drinkName":"Trà sữa Ô Long Nướng","sugarLevel":"50% (Ít đường)","iceLevel":"70% (Vừa đá)","toppings":"Trân châu đen + Pudding trứng","brand":"Phúc Long / Koi Thé / Mixue","specialNote":"Luôn dặn quán bỏ thêm ống hút to"},
+              "sizes":{"shirtDressSize":"Size M (hoặc S form rộng)","shoeSize":"Size 37 (23.5 cm)","ringSize":"Size 11 (Chu vi ngón 51mm)","pantsSize":"Size 27 (Vòng eo 66-68cm)","heightWeight":"1m60 - 48kg"},
+              "generalNotes":"Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            }
+            """.trimIndent(),
+            """
+            {
+              "fullName":"Vợ yêu",
+              "nickname":"Em",
+              "birthday":"2001-11-17",
+              "weddingDate":"2024-11-17",
+              "datingStartDate":"2022-11-17",
+              "favoriteFoods":"Món ăn yêu thích của em",
+              "dislikesAndAllergies":"Không có thông tin cần thiết",
+              "favoritePerfume":"Nước hoa yêu thích",
+              "drinkOrder":{"drinkName":"Trà sữa Ô Long Nướng","sugarLevel":"50% (Ít đường)","iceLevel":"70% (Vừa đá)","toppings":"Trân châu đen + Pudding trứng","brand":"Phúc Long / Koi Thé / Mixue","specialNote":"Luôn dặn quán bỏ thêm ống hút to"},
+              "sizes":{"shirtDressSize":"Size M (hoặc S form rộng)","shoeSize":"Size 37 (23.5 cm)","ringSize":"Size 11 (Chu vi ngón 51mm)","pantsSize":"Size 27 (Vòng eo 66-68cm)","heightWeight":"1m60 - 48kg"},
+              "generalNotes":"Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            }
+            """.trimIndent(),
+            """
+            {
+              "fullName":"Vợ yêu",
+              "nickname":"Em",
+              "birthday":"2001-11-17",
+              "weddingDate":"2026-11-17",
+              "datingStartDate":"2022-11-17",
+              "favoriteFoods":"Món ăn yêu thích của em",
+              "dislikesAndAllergies":"Không có thông tin cần thiết",
+              "favoritePerfume":"Nước hoa yêu thích",
+              "drinkOrder":{"drinkName":"Trà sữa Ô Long Nướng","sugarLevel":"50% (Ít đường)","iceLevel":"70% (Vừa đá)","toppings":"Trân châu đen + Pudding trứng","brand":"Phúc Long / Koi Thé / Mixue","specialNote":"Luôn dặn quán bỏ thêm ống hút to"},
+              "sizes":{"shirtDressSize":"Size M (hoặc S form rộng)","shoeSize":"Size 37 (23.5 cm)","ringSize":"Size 11 (Chu vi ngón 51mm)","pantsSize":"Size 27 (Vòng eo 66-68cm)","heightWeight":"1m60 - 48kg"},
+              "generalNotes":"Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            }
+            """.trimIndent()
+        )
+
+        legacyPayloads.forEach { payload ->
+            prefs.edit().putString("key_profile", payload).commit()
+            val profile = dm.getProfile()
+            assertTrue(profile.fullName.isBlank())
+            assertTrue(profile.nickname.isBlank())
+            assertFalse(profile.isProfileComplete())
+        }
+    }
+
+    @Test
+    fun getProfile_keepsProfileWhenSampleTextButDifferentMonthDay() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val realProfile = WifeProfile(
+            fullName = "Vợ yêu",
+            nickname = "Em",
+            birthday = "1997-08-20",
+            weddingDate = "2026-06-15",
+            datingStartDate = "2019-05-12",
+            favoriteFoods = "Món ăn yêu thích của em",
+            generalNotes = "Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+        )
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(realProfile)).commit()
+
+        val profile = dm.getProfile()
+
+        assertEquals("1997-08-20", profile.birthday)
+        assertEquals("2026-06-15", profile.weddingDate)
+        assertEquals("2019-05-12", profile.datingStartDate)
+        assertFalse(DataManager.isLegacySampleProfile(profile))
+    }
+
+    @Test
+    fun syncAnniversariesWithProfile_treatsNullSourceGeneratedItemsAsProfileGenerated() {
+        val dm = newDataManager()
+        val profile = WifeProfile(
+            fullName = "Lan",
+            nickname = "Em",
+            birthday = "1997-08-20",
+            weddingDate = "2026-06-15",
+            datingStartDate = "2019-05-12"
+        )
+
+        val legacyItems = listOf(
+            AnniversaryItem(title = "Kỷ niệm Ngày Cưới", date = "2026-06-15", category = "Cưới", giftIdea = "old", note = "old"),
+            AnniversaryItem(title = "Sinh nhật Vợ Yêu", date = "1997-08-20", category = "Sinh nhật", giftIdea = "old", note = "old"),
+            AnniversaryItem(title = "Ngày Chính Thức Yêu Nhau", date = "2019-05-12", category = "Tình yêu", giftIdea = "old", note = "old"),
+            AnniversaryItem(title = "Ngày đi du lịch đầu tiên", date = "2024-04-20", category = "Cá nhân", giftIdea = "custom", note = "custom", source = AnniversarySource.CUSTOM)
+        )
+
+        dm.saveAnniversaries(legacyItems)
+
+        val once = dm.syncAnniversariesWithProfile(profile)
+        val twice = dm.syncAnniversariesWithProfile(profile)
+
+        assertEquals(4, once.size)
+        assertEquals(4, twice.size)
+        assertEquals(1, once.count { it.category == "Cá nhân" && it.source == AnniversarySource.CUSTOM })
+        assertEquals(3, once.count { it.source == AnniversarySource.PROFILE })
+        assertTrue(once.any { it.title == "Kỷ niệm Ngày Cưới" && it.date == "2026-06-15" })
+        assertTrue(once.any { it.title == "Sinh nhật Vợ Yêu" && it.date == "1997-08-20" })
+        assertTrue(once.any { it.title == "Ngày Chính Thức Yêu Nhau" && it.date == "2019-05-12" })
+    }
+
+    @Test
+    fun getProfile_keepsUserWishlistGiftAndCycleWhenLegacyProfileIsCleared() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val legacyJson = """
+            {
+              "fullName":"Vợ yêu",
+              "nickname":"Em",
+              "birthday":"2001-11-17",
+              "weddingDate":"2024-11-17",
+              "datingStartDate":"2022-11-17",
+              "favoriteFoods":"Món ăn yêu thích của em",
+              "dislikesAndAllergies":"Không có thông tin cần thiết",
+              "favoritePerfume":"Nước hoa yêu thích",
+              "drinkOrder":{"drinkName":"Trà sữa Ô Long Nướng","sugarLevel":"50% (Ít đường)","iceLevel":"70% (Vừa đá)","toppings":"Trân châu đen + Pudding trứng","brand":"Phúc Long / Koi Thé / Mixue","specialNote":"Luôn dặn quán bỏ thêm ống hút to"},
+              "sizes":{"shirtDressSize":"Size M (hoặc S form rộng)","shoeSize":"Size 37 (23.5 cm)","ringSize":"Size 11 (Chu vi ngón 51mm)","pantsSize":"Size 27 (Vòng eo 66-68cm)","heightWeight":"1m60 - 48kg"},
+              "generalNotes":"Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            }
+        """.trimIndent()
+
+        val userWishlist = listOf(WishlistItem(id = "wish-1", title = "Bộ son yêu thích", estimatedPrice = "900k", category = "Mỹ phẩm", note = "Màu hồng"))
+        val userGifts = listOf(GiftRecord(id = "gift-1", occasion = "8/3", giftName = "Bó hoa", year = "2026", reaction = "Vợ rất thích"))
+        val userCycle = CycleData(lastPeriodDate = "2026-01-10", cycleLengthDays = 30, periodDurationDays = 5, currentMood = "Vui", notes = "user note")
+
+        prefs.edit()
+            .putString("key_profile", legacyJson)
+            .putString("key_wishlist", com.google.gson.Gson().toJson(userWishlist))
+            .putString("key_gifts", com.google.gson.Gson().toJson(userGifts))
+            .putString("key_cycle", com.google.gson.Gson().toJson(userCycle))
+            .commit()
+
+        val profile = dm.getProfile()
+
+        assertTrue(profile.fullName.isBlank())
+        assertTrue(profile.nickname.isBlank())
+        assertTrue(dm.getWishlist().any { it.title == "Bộ son yêu thích" })
+        assertTrue(dm.getGiftRecords().any { it.giftName == "Bó hoa" })
+        assertEquals("2026-01-10", dm.getCycleData().lastPeriodDate)
+        assertNotNull(prefs.getString("key_profile_backup_v1", null))
+    }
+
+    @Test
+    fun migratePrefsIfNeeded_doesNotOverwriteExistingBackup() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+
+        val firstProfile = WifeProfile(fullName = "Lan", nickname = "Em", birthday = "1998-02-15")
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(firstProfile)).commit()
+
+        val first = DataManager(context)
+        val firstBackup = prefs.getString("key_profile_backup_v1", null)
+        assertNotNull(firstBackup)
+
+        prefs.edit().putString("key_profile", com.google.gson.Gson().toJson(WifeProfile(fullName = "New", nickname = "User", birthday = "2000-01-01"))).commit()
+        val second = DataManager(context)
+        val secondBackup = prefs.getString("key_profile_backup_v1", null)
+
+        assertEquals(firstBackup, secondBackup)
+        assertEquals(1, prefs.getInt("prefs_version", 0))
+    }
+
+    @Test
+    fun getProfile_keepsRealProfileWhenJsonMissingSomeFields() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+
+        val partialJson = """
+            {
+              "fullName": "Lan",
+              "nickname": "Em",
+              "birthday": "1998-02-15",
+              "weddingDate": null,
+              "datingStartDate": "2019-05-12",
+              "favoriteFoods": "Cơm rang",
+              "drinkOrder": {"drinkName": "Trà sữa"}
+            }
+        """.trimIndent()
+
+        prefs.edit().putString("key_profile", partialJson).commit()
+
+        val profile = dm.getProfile()
+
+        assertEquals("Lan", profile.fullName)
+        assertEquals("1998-02-15", profile.birthday)
+        assertTrue(profile.isProfileComplete())
+        assertFalse(DataManager.isLegacySampleProfile(profile))
+    }
+
+    @Test
+    fun profileOnlyBirthdayGeneratesOnlyBirthdayAnniversary() {
+        val profile = WifeProfile(fullName = "Lan", nickname = "Em", birthday = "1998-02-15")
+        val merged = DataManager.mergeAnniversariesWithProfile(profile, emptyList())
+
+        assertEquals(1, merged.size)
+        assertEquals("Sinh nhật Vợ Yêu", merged.first().title)
+        assertEquals("1998-02-15", merged.first().date)
+    }
+
+    @Test
+    fun profileOnlyWeddingDateGeneratesOnlyWeddingAnniversary() {
+        val profile = WifeProfile(fullName = "Lan", nickname = "Em", weddingDate = "2021-12-30")
+        val merged = DataManager.mergeAnniversariesWithProfile(profile, emptyList())
+
+        assertEquals(1, merged.size)
+        assertEquals("Kỷ niệm Ngày Cưới", merged.first().title)
+        assertEquals("2021-12-30", merged.first().date)
+    }
+
+    @Test
+    fun buildProfileDisplaySummary_updatesForNicknameBirthdayAndDatingChanges() {
+        val dm = newDataManager()
+        val profile = WifeProfile(fullName = "Lan", nickname = "Em", birthday = "1998-02-15", datingStartDate = "2019-05-12")
+        val initial = dm.buildProfileDisplaySummary(profile, DataManager.mergeAnniversariesWithProfile(profile, emptyList()))
+
+        assertEquals("Em", initial.nickname)
+        assertEquals("Lan", initial.displayName)
+
+        val updated = profile.copy(nickname = "Gấu", birthday = "1999-02-15", datingStartDate = "2020-05-12")
+        val next = dm.buildProfileDisplaySummary(updated, DataManager.mergeAnniversariesWithProfile(updated, emptyList()))
+
+        assertEquals("Gấu", next.nickname)
+        assertEquals("Lan", next.displayName)
+    }
+
+    @Test
+    fun calculateDaysUntilNextAnniversary_handlesLeapDayAndPassedDates() {
+        val dm = newDataManager()
+
+        val leapDayResult = dm.calculateDaysUntilNextAnniversary("2024-02-29")
+        val passedResult = dm.calculateDaysUntilNextAnniversary(java.time.LocalDate.now().minusDays(30).toString())
+
+        assertTrue(leapDayResult >= 0L)
+        assertTrue(passedResult > 0L)
+    }
+
+    @Test
+    fun calculateCycleInfo_returnsEmptyStateWhenDataMissing() {
+        val dm = newDataManager()
+        val (dayOfCycle, phaseInfo) = dm.calculateCycleInfo(CycleData())
+
+        assertEquals(0, dayOfCycle)
+        assertEquals("Chưa có dữ liệu chu kỳ", phaseInfo.title)
+    }
+
+    @Test
+    fun getProfile_migratesLegacyFixedDateSampleProfileToEmptyProfile() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+        val legacyJson = """
+            {
+              "fullName":"Vợ yêu",
+              "nickname":"Em",
+              "birthday":"2001-11-17",
+              "weddingDate":"2024-11-17",
+              "datingStartDate":"2022-11-17",
+              "favoriteFoods":"Món ăn yêu thích của em",
+              "dislikesAndAllergies":"Không có thông tin cần thiết",
+              "favoritePerfume":"Nước hoa yêu thích",
+              "drinkOrder":{"drinkName":"Trà sữa Ô Long Nướng","sugarLevel":"50% (Ít đường)","iceLevel":"70% (Vừa đá)","toppings":"Trân châu đen + Pudding trứng","brand":"Phúc Long / Koi Thé / Mixue","specialNote":"Luôn dặn quán bỏ thêm ống hút to"},
+              "sizes":{"shirtDressSize":"Size M (hoặc S form rộng)","shoeSize":"Size 37 (23.5 cm)","ringSize":"Size 11 (Chu vi ngón 51mm)","pantsSize":"Size 27 (Vòng eo 66-68cm)","heightWeight":"1m60 - 48kg"},
+              "generalNotes":"Thông tin yêu thương của vợ sẽ được cập nhật ở đây."
+            }
+        """.trimIndent()
+
+        val oldAnniversaries = listOf(
+            AnniversaryItem(title = "Kỷ niệm Ngày Cưới", date = "2024-11-17", category = "Cưới", source = AnniversarySource.PROFILE),
+            AnniversaryItem(title = "Sinh nhật Vợ Yêu", date = "2001-11-17", category = "Sinh nhật", source = AnniversarySource.PROFILE),
+            AnniversaryItem(title = "Ngày đi du lịch đầu tiên", date = "2024-04-20", category = "Cá nhân", source = AnniversarySource.CUSTOM)
+        )
+        prefs.edit()
+            .putString("key_profile", legacyJson)
+            .putString("key_anniversaries", com.google.gson.Gson().toJson(oldAnniversaries))
+            .putString("key_cycle", com.google.gson.Gson().toJson(CycleData(lastPeriodDate = "2024-11-17", cycleLengthDays = 28, periodDurationDays = 5)))
+            .commit()
+
+        val profile = dm.getProfile()
+        val anniversaries = dm.getAnniversaries()
+
+        assertTrue(profile.fullName.isBlank())
+        assertTrue(profile.nickname.isBlank())
+        assertFalse(profile.isProfileComplete())
+        assertTrue(anniversaries.any { it.title == "Ngày đi du lịch đầu tiên" && it.source == AnniversarySource.CUSTOM })
+
+        val backup = prefs.getString("key_profile_backup_v1", null)
+        assertNotNull(backup)
+        assertTrue(backup!!.contains("\"fullName\":\"Vợ yêu\""))
+        assertNotNull(prefs.getString("key_anniversaries_backup_v1", null))
+        assertNotNull(prefs.getString("key_cycle_backup_v1", null))
+    }
+
+    @Test
+    fun getProfile_invalidJson_doesNotCrashAndKeepsSafeProfile() {
+        val dm = newDataManager()
+        val prefs = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("wife_care_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putString("key_profile", "{not valid json").commit()
+
+        val profile = dm.getProfile()
+
+        assertTrue(profile.fullName.isBlank())
+        assertFalse(profile.isProfileComplete())
+        assertTrue(profile.birthday.isBlank())
+    }
+
+    @Test
+    fun syncAnniversariesWithProfile_keepsCustomEntriesAndIsIdempotent() {
+        val dm = newDataManager()
+        val profile = WifeProfile(
+            fullName = "Lan",
+            nickname = "Em",
+            birthday = "1998-02-15",
+            weddingDate = "2021-12-30",
+            datingStartDate = "2019-05-12"
+        )
+        val custom = AnniversaryItem(
+            title = "Ngày đi du lịch đầu tiên",
+            date = "2024-04-20",
+            category = "Cá nhân",
+            giftIdea = "Lịch trình",
+            note = "Mốc đặc biệt",
+            source = AnniversarySource.CUSTOM
+        )
+
+        dm.saveAnniversaries(listOf(custom))
+
+        val once = dm.syncAnniversariesWithProfile(profile)
+        val twice = dm.syncAnniversariesWithProfile(profile)
+
+        assertEquals(4, once.size)
+        assertEquals(4, twice.size)
+        assertTrue(once.any { it.title == "Ngày đi du lịch đầu tiên" && it.source == AnniversarySource.CUSTOM })
+        assertTrue(twice.any { it.title == "Ngày đi du lịch đầu tiên" && it.source == AnniversarySource.CUSTOM })
+    }
+}
+
+=== FINAL BUILD OUTPUT ===
+
+cd "d:\Download\Lana"; .\gradlew.bat testDebugUnitTest --rerun-tasks --console=plain; .\gradlew.bat lintDebug --console=plain; .\gradlew.bat assembleDebug --console=plain
+
+BUILD SUCCESSFUL in 24s
+BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 1s
+
+Test counts: tests="13", failures="0", errors="0", skipped="0"
+Warnings listed by Gradle:
+- file:///D:/Download/Lana/app/src/main/java/com/lana/wifecare/data/DataManager.kt:154:17 Variable 'generatedDates' is never used
+- file:///D:/Download/Lana/app/src/main/java/com/lana/wifecare/ui/CycleTrackerScreen.kt:81:9 Variable 'cycleProgress' is never used
+- file:///D:/Download/Lana/app/src/main/java/com/lana/wifecare/ui/SosDialog.kt:160:55 Parameter 'index' is never used, could be renamed to _
+- file:///D:/Download/Lana/app/src/main/java/com/lana/wifecare/ui/SosDialog.kt:215:5 Parameter 'icon' is never used
+- file:///D:/Download/Lana/app/src/test/java/com/lana/wifecare/data/DataManagerProfileSyncTest.kt:297:13 Variable 'first' is never used
+- file:///D:/Download/Lana/app/src/test/java/com/lana/wifecare/data/DataManagerProfileSyncTest.kt:302:13 Variable 'second' is never used
+=== 2026-12-11 lint/dependency verification ===
+Lint: 0 errors, 9 warnings.
+Unit tests: 27/27 passed; 0 failures; 0 errors.
+Build: clean lintDebug testDebugUnitTest assembleDebug succeeded.
+APK: app/build/outputs/apk/debug/app-debug.apk.
+Compose modifier cleanup: applied.
+Adaptive icon: moved to mipmap-anydpi and monochrome drawable retained.
+Backup: allowBackup=false; dataExtractionRules and fullBackupContent retained.
+Unused primary_rose: confirmed absent.
+SDK/dependency gate: Android 34/36 installed; kept compileSdk/targetSdk 34 and existing dependency versions because latest AndroidX packages require compileSdk 37 and AGP 9.1+.
+Remaining lint warnings: 1 OldTargetApi and 8 GradleDependency suggestions.
