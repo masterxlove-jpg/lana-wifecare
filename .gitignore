@@ -5,7 +5,6 @@ app/build/
 
 # Local & Signing
 local.properties
-gradle.properties
 keystore.properties
 *.jks
 *.keystore

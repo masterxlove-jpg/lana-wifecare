@@ -1,13 +1,30 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
 
+val signingPropertiesFile = rootProject.file("keystore.properties")
+val signingProperties = Properties()
+if (signingPropertiesFile.exists()) {
+    FileInputStream(signingPropertiesFile).use { signingProperties.load(it) }
+}
+
 val releaseStoreFile = providers.gradleProperty("RELEASE_STORE_FILE").orNull
+    ?: System.getenv("RELEASE_STORE_FILE")
+    ?: signingProperties.getProperty("storeFile")
 val releaseStorePassword = providers.gradleProperty("RELEASE_STORE_PASSWORD").orNull
+    ?: System.getenv("RELEASE_STORE_PASSWORD")
+    ?: signingProperties.getProperty("storePassword")
 val releaseKeyAlias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull
+    ?: System.getenv("RELEASE_KEY_ALIAS")
+    ?: signingProperties.getProperty("keyAlias")
 val releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
+    ?: System.getenv("RELEASE_KEY_PASSWORD")
+    ?: signingProperties.getProperty("keyPassword")
 val releaseSigningConfigured = !releaseStoreFile.isNullOrBlank() &&
     !releaseStorePassword.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
