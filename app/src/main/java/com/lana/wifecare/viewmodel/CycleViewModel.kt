@@ -12,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 data class CycleUiState(
@@ -29,8 +31,10 @@ class CycleViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<CycleUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            emitState(cycleRepo.getCycleData())
+        viewModelScope.launch {
+            cycleRepo.observeCycleData()
+                .distinctUntilChanged()
+                .collect { data -> emitState(data) }
         }
     }
 

@@ -102,7 +102,7 @@ fun CycleTrackerScreen(
                         value = lastDateStr,
                         onValueChange = { lastDateStr = it },
                         label = "Ngày bắt đầu kỳ gần nhất (yyyy-MM-dd)",
-                        placeholder = "2026-11-17",
+                        placeholder = "Chọn ngày",
                         isError = isDateError,
                         supportingText = "Định dạng hợp lệ: yyyy-MM-dd"
                     )
