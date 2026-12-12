@@ -239,7 +239,7 @@ fun AnniversaryScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceBackground),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(16.dp)
     ) {
         if (!profile.isProfileComplete()) {

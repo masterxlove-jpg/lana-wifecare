@@ -90,6 +90,13 @@ data class CycleData(
     val notes: String = ""
 ) {
     fun isComplete(): Boolean = lastPeriodDate.isNotBlank() && cycleLengthDays > 0 && periodDurationDays > 0
+
+    fun progressFor(dayOfCycle: Int): Float {
+        if (cycleLengthDays <= 0) return 0f
+        val safeDay = dayOfCycle.coerceIn(0, cycleLengthDays)
+        val progress = safeDay.toFloat() / cycleLengthDays.toFloat()
+        return if (progress.isFinite()) progress.coerceIn(0f, 1f) else 0f
+    }
 }
 
 data class DailyCareTask(

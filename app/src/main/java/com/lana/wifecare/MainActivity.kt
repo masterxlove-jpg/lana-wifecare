@@ -352,7 +352,10 @@ fun WifeCareBottomBar(
                 onClick = { onNavigate(item.route) },
                 icon = {
                     if (selected) {
-                        Text(item.emoji, fontSize = 18.sp)
+                        Icon(
+                            imageVector = item.iconSelected,
+                            contentDescription = item.label
+                        )
                     } else {
                         Icon(
                             imageVector = item.iconUnselected,

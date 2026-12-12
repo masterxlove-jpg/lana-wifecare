@@ -73,6 +73,51 @@ fun CycleTrackerScreen(
         return
     }
 
+    if (!cycleData.isComplete()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+                shadowElevation = 2.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("🩸", fontSize = 40.sp)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "Thiết lập chu kỳ của vợ",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Thêm ngày hành kinh gần nhất, độ dài chu kỳ và số ngày hành kinh để Lana dự đoán giai đoạn phù hợp.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { showEditCycleDialog = true }) {
+                        Icon(Icons.Default.EditCalendar, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Thiết lập chu kỳ")
+                    }
+                }
+            }
+        }
+        return
+    }
+
     val dayOfCycle = uiState.dayOfCycle
     val currentPhase = uiState.currentPhase
     val nextPeriodDate = uiState.nextPeriodDate
@@ -182,8 +227,8 @@ fun CycleTrackerScreen(
         // Main Visual Dial Card
         item {
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = CardBackground,
+                shape = LanaShapes.extraLarge,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth(),
                 shadowElevation = 2.dp
             ) {
@@ -213,7 +258,7 @@ fun CycleTrackerScreen(
                         modifier = Modifier
                             .size(140.dp)
                             .clip(CircleShape)
-                            .background(RoseSoft),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -228,21 +273,20 @@ fun CycleTrackerScreen(
                             Text(
                                 text = "/ ${cycleData.cycleLengthDays} ngày",
                                 fontSize = 12.sp,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Phase Tag
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = RosePrimary
+                        shape = LanaShapes.extraLarge,
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
                             text = currentPhase.title,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -254,17 +298,17 @@ fun CycleTrackerScreen(
                         text = currentPhase.carePriority,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = RoseDark
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     LinearProgressIndicator(
-                        progress = { dayOfCycle.toFloat() / cycleData.cycleLengthDays.toFloat() },
+                        progress = { cycleData.progressFor(dayOfCycle) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = RosePrimary,
-                        trackColor = DividerColor
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
             }
