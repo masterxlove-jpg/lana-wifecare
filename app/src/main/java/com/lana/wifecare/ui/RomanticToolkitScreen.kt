@@ -27,13 +27,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lana.wifecare.data.*
 import com.lana.wifecare.theme.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lana.wifecare.viewmodel.ToolkitViewModel
 
 @Composable
 fun RomanticToolkitScreen(
-    profile: WifeProfile
+    profile: WifeProfile,
+    viewModel: ToolkitViewModel = viewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val toolkitProfile = uiState.profile.takeIf { it.fullName.isNotBlank() || it.birthday.isNotBlank() } ?: profile
+
     val context = LocalContext.current
-    if (!profile.isProfileComplete()) {
+    if (!toolkitProfile.isProfileComplete()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -70,8 +77,8 @@ fun RomanticToolkitScreen(
         return
     }
 
-    val quotes = remember(profile) { ToolkitGenerator.getRomanticQuotes(profile) }
-    val dateIdeas = remember(profile) { ToolkitGenerator.getDateIdeas(profile) }
+    val quotes = uiState.quotes
+    val dateIdeas = uiState.dateIdeas
 
     var selectedCategory by remember { mutableStateOf("Tất cả") }
     var randomDateIdea by remember { mutableStateOf<DateIdea?>(null) }
