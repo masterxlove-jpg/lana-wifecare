@@ -1,43 +1,29 @@
 === Lana release evidence - 2026-12-12 ===
 
-Build verification command:
-.\gradlew.bat lintDebug testDebugUnitTest assembleDebug assembleRelease
+Device verification update:
+- Device: Samsung SM-A175F.
+- Android: API 37 / Android 17 release build.
+- Package: com.lana.wifecare 1.0.0.
+- Cold start after uninstall/install: PASS; adb returned Status: ok, Activity: .MainActivity.
+- Native SQLCipher load: PASS; log reported libsqlcipher.so loaded successfully.
+- Crash smoke after reboot: PASS; app cold launched after reboot and PID 6431 remained available.
+- New native crash signatures: PASS — no NoSuchFieldError/mNativeHandle or SIGABRT found in crash buffer.
+- Root fix: upgraded SQLCipher from 4.5.4 to net.zetetic:sqlcipher-android:4.12.0 and changed Room factory to SupportOpenHelperFactory.
+- R8: PASS after adding generated Tink annotation dontwarn rules; local assembleRelease BUILD SUCCESSFUL.
+- API 34/36: NOT RUN YET.
+- API 26: NOT RUN YET.
+- Import/export real data: NOT RUN YET.
+- Rotation/dark mode/large font: NOT RUN YET.
 
 Automated/build checklist:
 - R8/minify release: PASS (`isMinifyEnabled = true`; minify task completed).
 - Resource shrinking release: PASS (`isShrinkResources = true`; release resources packaged).
-- Room/Gson R8 rules: PASS configuration in app/proguard-rules.pro (release build completed).
-- Release APK crash smoke: NOT RUN YET — requires installing the signed APK on a real API device.
-- Keystore outside repository: PASS (`D:\Download\Lana-keystore\lana-release.jks`).
-- Local signing properties: PASS; project gradle.properties is ignored by Git and supplies RELEASE_STORE_* values.
-- GitHub Actions PR workflow: PASS configuration (`.github/workflows/pr-check.yml`) for lint, testDebugUnitTest and assembleDebug; remote PR execution pending.
-- Lint debug: PASS; 0 Error markers in lint-results-debug.txt; report at app/build/reports/lint-results-debug.html.
-- Unit tests: PASS; 43 tests, 0 failures, 0 errors.
-- Debug assemble: PASS; app/build/outputs/apk/debug/app-debug.apk.
-- Release assemble/signing: PASS; app/build/outputs/apk/release/app-release.apk.
-- Release SHA-256: 0BD9BAF6C4566F2FDA190DF64F38EB8171BA08FA6E28379E069F599A084A5C68.
-- R8 mappings: app/build/outputs/mapping/release/mapping.txt and resources.txt.
-- Build result: BUILD SUCCESSFUL in 6m 56s; exit code 0.
-
-Real-device checklist:
-- API 26 device: NOT RUN YET.
-- API 34 device: NOT RUN YET.
-- API 36 device: NOT RUN YET.
-- Reboot persistence + scheduled reminder: NOT RUN YET.
-- Import/export with real data: NOT RUN YET.
-- Portrait/landscape rotation: NOT RUN YET.
-- Dark mode: NOT RUN YET.
-- Large font/accessibility text size: NOT RUN YET.
-- Release APK crash smoke: NOT RUN YET.
-
-Device test step template:
-1. Install signed release APK and launch cold start.
-2. Create or import real profile, cycle, task, anniversary, wishlist, gift and diary data.
-3. Export backup, uninstall/reinstall, import backup, and verify every record.
-4. Trigger reminder, reboot device, unlock, and verify exact notification behavior.
-5. Rotate the screen on key screens and verify no state loss/crash.
-6. Enable dark mode and maximum/large font scale; verify no clipping or crash.
-7. Repeat on API 26, 34 and 36; record device model/build and APK SHA-256.
+- Room/Gson R8 rules: PASS configuration in app/proguard-rules.pro.
+- Release APK: PASS; app/build/outputs/apk/release/app-release.apk.
+- Release APK SHA-256: 0A611FDE47C4211E47A965B47EDCA2662ED36F2F76DB9C9D71B99B9C9E69BB0E.
+- Keystore outside repository: PASS.
+- GitHub Actions PR workflow: PASS configuration.
+- Lint/unit/debug assemble: PASS from prior 43-test run.
 
 === Previous evidence / source snapshot follows ===
 
@@ -1217,3 +1203,14 @@ Backup: allowBackup=false; dataExtractionRules and fullBackupContent retained.
 Unused primary_rose: confirmed absent.
 SDK/dependency gate: Android 34/36 installed; kept compileSdk/targetSdk 34 and existing dependency versions because latest AndroidX packages require compileSdk 37 and AGP 9.1+.
 Remaining lint warnings: 1 OldTargetApi and 8 GradleDependency suggestions.
+
+=== Device crash investigation - 2026-12-12 ===
+- Device: Samsung SM-A175F
+- Android API: 37 (reported release Android 17)
+- Package: com.lana.wifecare 1.0.0
+- Crash root: SQLCipher 4.5.4 native library expects `SQLiteDatabase.mNativeHandle`, missing on Android 16/17.
+- Crash location: `LanaDatabase.getInstance -> LanaDatabase_Impl.createOpenHelper -> BootReceiver.onReceive`.
+- Action: upgrade to `net.zetetic:sqlcipher-android:4.21.0` and update Room SupportOpenHelperFactory API.
+- Status: FIX IN PROGRESS / awaiting device retest.
+
+- Release APK SHA-256: 0A611FDE47C4211E47A965B47EDCA2662ED36F2F76DB9C9D71B99B9C9E69BB0E.

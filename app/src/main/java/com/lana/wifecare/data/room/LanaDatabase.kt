@@ -5,7 +5,7 @@ import android.util.Base64
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import net.sqlcipher.database.SupportFactory
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -63,9 +63,10 @@ abstract class LanaDatabase : RoomDatabase() {
                         "lana_room_encrypted_v2"
                     ).allowMainThreadQueries()
                         .addMigrations(MIGRATION_1_2)
+                    System.loadLibrary("sqlcipher")
                     val key = DatabaseKeyStore.getOrCreateKey(appContext)
                     val passphrase = Base64.encodeToString(key, Base64.NO_WRAP)
-                    builder.openHelperFactory(SupportFactory(passphrase.toByteArray(Charsets.UTF_8))).build()
+                    builder.openHelperFactory(SupportOpenHelperFactory(passphrase.toByteArray(Charsets.UTF_8))).build()
                 }.also {
                     PlaintextDatabaseMigration.migrateIfNeeded(appContext, it)
                     instance = it

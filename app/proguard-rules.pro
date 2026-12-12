@@ -25,9 +25,15 @@
 
 # SQLCipher
 -dontwarn net.sqlcipher.**
+-dontwarn net.zetetic.database.**
 -dontwarn org.bouncycastle.**
+-keep class net.zetetic.database.** { *; }
 
-# Security-Crypto compile-only annotations
--dontwarn com.google.errorprone.annotations.**
--dontwarn javax.annotation.**
+# Compile-only annotation classes referenced by Google Tink
+-dontwarn com.google.errorprone.annotations.CanIgnoreReturnValue
+-dontwarn com.google.errorprone.annotations.CheckReturnValue
+-dontwarn com.google.errorprone.annotations.Immutable
+-dontwarn com.google.errorprone.annotations.RestrictedApi
+-dontwarn javax.annotation.Nullable
+-dontwarn javax.annotation.concurrent.GuardedBy
 
