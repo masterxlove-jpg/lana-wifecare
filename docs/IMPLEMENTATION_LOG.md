@@ -1,0 +1,55 @@
+# Lana – Implementation Log
+
+## 2026-12-12 – Premium UI audit and Copilot setup
+
+### Completed
+
+- Created `feature/lana-premium-ui` branch.
+- Completed read-only project audit.
+- Verified Kotlin/Compose/Material 3 as the primary implementation stack.
+- Verified five primary destinations and the Settings top-bar route.
+- Documented current architecture and proposed incremental target architecture.
+- Added `.github/copilot-instructions.md`.
+- Added six reusable Copilot prompt files.
+- Added project overview, architecture, design-system and screen-specification documents.
+
+### Architectural decisions
+
+- Do not migrate Compose to XML or XML to Compose wholesale.
+- Keep the existing single-module package structure initially.
+- Use incremental MVVM/UDF and feature-oriented organization.
+- Keep `DataManager` compatibility behavior until persistence boundaries are migrated safely.
+- Introduce DI only after a verified need exists.
+- Modernize UI with reusable semantic design components.
+
+### High-priority technical findings
+
+- Cycle P0 crash fixed by safe progress and setup-state handling.
+- Semantic theme foundation exists but not all screens are migrated.
+- Signing credentials must remain out of repository source and logs.
+- Target SDK and toolchain remain at older compatible versions and require a controlled upgrade.
+- Physical-device and API-matrix QA remains incomplete.
+- Room, legacy migration and JSON backup need continued regression coverage.
+
+### Pending approval
+
+No full feature redesign or broad architecture migration is applied yet. The next implementation stage requires approval of:
+
+- Design-system visual reference
+- Screen pilot order
+- Architecture package migration scope
+- SDK/toolchain upgrade scope
+
+Recommended pilot: Dashboard, then Cycle, using existing behavior and state.
+
+## Change checkpoints
+
+Use focused commits per approved stage:
+
+- `chore: complete project audit`
+- `chore: establish target architecture`
+- `feat: implement Lana design system`
+- `feat: redesign Dashboard screen`
+- `feat: redesign Cycle screen`
+- `refactor: integrate shared navigation`
+- `test: complete UI regression testing`
