@@ -30,6 +30,9 @@ import com.lana.wifecare.theme.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lana.wifecare.viewmodel.ToolkitViewModel
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaHeroSurface
+import com.lana.wifecare.ui.components.LanaSectionHeader
 
 @Composable
 fun RomanticToolkitScreen(
@@ -44,32 +47,28 @@ fun RomanticToolkitScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SurfaceBackground)
-                .padding(20.dp),
+                .background(MaterialTheme.colorScheme.background)
+                .padding(LanaSpacing.lg),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaHeroSurface {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(LanaSpacing.xl),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text("💌", fontSize = 28.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.sm))
                     Text(
                         text = "Chưa có dữ liệu cá nhân hóa",
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.sm))
                     Text(
                         text = "Nhập tên, biệt danh và ngày sinh của vợ để nhận lời nhắn, gợi ý hẹn hò và phụ kiện phù hợp.",
-                        color = TextSecondary,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
             }
@@ -105,32 +104,15 @@ fun RomanticToolkitScreen(
     ) {
         // Header
         item {
-            Column {
-                Text(
-                    text = "Bí Kíp Yêu & Hẹn Hò",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Text(
-                    text = "Vũ khí bí mật giúp chồng luôn ngọt ngào và tinh tế",
-                    fontSize = 13.sp,
-                    color = TextSecondary
-                )
-            }
+            LanaSectionHeader(
+                title = "Bí kíp yêu & hẹn hò",
+                modifier = Modifier.padding(bottom = LanaSpacing.sm)
+            )
         }
 
-        item { Spacer(modifier = Modifier.height(14.dp)) }
-
-        // Date Night Randomizer Card
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            LanaHeroSurface {
+                Column(modifier = Modifier.padding(LanaSpacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,7 +120,7 @@ fun RomanticToolkitScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("🎲", fontSize = 22.sp)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(LanaSpacing.sm))
                             Text(
                                 text = "Hôm nay đi đâu làm gì?",
                                 style = MaterialTheme.typography.titleMedium,
@@ -148,17 +130,20 @@ fun RomanticToolkitScreen(
 
                         Button(
                             onClick = { randomDateIdea = dateIdeas.random() },
-                            colors = ButtonDefaults.buttonColors(containerColor = PeachAccent),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            shape = RoundedCornerShape(16.dp)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            contentPadding = PaddingValues(horizontal = LanaSpacing.md, vertical = LanaSpacing.sm),
+                            shape = LanaShapes.large
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Quay ngẫu nhiên", fontSize = 12.sp)
+                            Spacer(modifier = Modifier.width(LanaSpacing.xs))
+                            Text("Gợi ý mới", fontSize = 12.sp)
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.md))
 
                     val idea = randomDateIdea ?: dateIdeas.firstOrNull() ?: DateIdea(
                         title = "Buổi hẹn hò riêng tư",
@@ -166,12 +151,9 @@ fun RomanticToolkitScreen(
                         category = "Lãng mạn",
                         budget = "Vừa phải"
                     )
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = RoseSoft,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
+
+                    LanaGroupedCard {
+                        Column(modifier = Modifier.padding(LanaSpacing.md)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -179,28 +161,22 @@ fun RomanticToolkitScreen(
                             ) {
                                 Text(
                                     text = idea.title,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = RoseDark
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = Color.White
-                                ) {
-                                    Text(
-                                        text = idea.budget,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = PeachAccent,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
-                                }
+                                Text(
+                                    text = idea.budget,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(LanaSpacing.sm))
                             Text(
                                 text = idea.description,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextPrimary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -233,8 +209,8 @@ fun RomanticToolkitScreen(
                             onClick = { selectedCategory = cat },
                             label = { Text(cat, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = RosePrimary,
-                                selectedLabelColor = Color.White
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         )
                     }
@@ -246,13 +222,8 @@ fun RomanticToolkitScreen(
 
         // Filtered Quotes List
         items(filteredQuotes) { quote ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = CardBackground,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                shadowElevation = 1.dp
+            LanaGroupedCard(
+                modifier = Modifier.padding(vertical = LanaSpacing.xs)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -261,15 +232,15 @@ fun RomanticToolkitScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = RoseSoft
+                            shape = LanaShapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 text = quote.category,
-                                color = RosePrimary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = LanaSpacing.sm, vertical = LanaSpacing.xs)
                             )
                         }
 
@@ -277,7 +248,12 @@ fun RomanticToolkitScreen(
                             onClick = { copyMessage(quote.message) },
                             modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = RosePrimary, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Default.ContentCopy,
+                                contentDescription = "Sao chép lời nhắn",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
 
@@ -285,7 +261,7 @@ fun RomanticToolkitScreen(
                     Text(
                         text = quote.message,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -295,20 +271,10 @@ fun RomanticToolkitScreen(
 
         // Husband Golden Commandments
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "⭐ 5 ĐIỀU RĂN CỦA NGƯỜI CHỒNG HẠNH PHÚC",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = RoseDark
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
+            LanaGroupedCard {
+                Column(modifier = Modifier.padding(LanaSpacing.lg)) {
+                    LanaSectionHeader(title = "5 điều răn của người chồng hạnh phúc")
+                    Spacer(modifier = Modifier.height(LanaSpacing.sm))
 
                     RuleRow("1", "Vợ luôn đúng. Nếu vợ sai, xem lại điều 1.")
                     RuleRow("2", "Không bao giờ cãi lý khi nàng đang đói, mệt hoặc trong kỳ dâu.")
@@ -331,15 +297,24 @@ fun RuleRow(num: String, text: String) {
     ) {
         Box(
             modifier = Modifier
-                .size(20.dp)
+                .size(24.dp)
                 .clip(CircleShape)
-                .background(RoseSoft),
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Text(num, color = RosePrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                num,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text, fontSize = 13.sp, color = TextPrimary)
+        Spacer(modifier = Modifier.width(LanaSpacing.sm))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

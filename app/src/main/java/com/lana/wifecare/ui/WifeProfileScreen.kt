@@ -33,6 +33,9 @@ import com.lana.wifecare.theme.*
 import com.lana.wifecare.ui.components.ConfirmDeleteDialog
 import com.lana.wifecare.ui.components.DatePickerField
 import com.lana.wifecare.ui.components.EmptyStateCard
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaHeroSurface
+import com.lana.wifecare.ui.components.LanaSectionHeader
 import com.lana.wifecare.utils.DateUtils
 import com.lana.wifecare.viewmodel.WishlistViewModel
 
@@ -120,7 +123,7 @@ fun WifeProfileScreen(
                             showAddWishDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Lưu món đồ")
                 }
@@ -168,7 +171,7 @@ fun WifeProfileScreen(
                         onProfileUpdated(updated)
                         showEditDrinkDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Lưu")
                 }
@@ -211,7 +214,7 @@ fun WifeProfileScreen(
                         onProfileUpdated(updated)
                         showEditSizesDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Lưu Size")
                 }
@@ -306,7 +309,7 @@ fun WifeProfileScreen(
                         showEditProfileDialog = false
                     },
                     enabled = canSaveProfile,
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Lưu Hồ Sơ")
                 }
@@ -325,41 +328,36 @@ fun WifeProfileScreen(
     ) {
         // Profile Hero Header
         item {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = CardBackground,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaHeroSurface(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(LanaSpacing.xl),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         modifier = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
-                            .background(RoseSoft),
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(profile.avatarEmoji, fontSize = 42.sp)
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.sm))
                     Text(
                         text = profile.fullName,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
                         text = "\"${profile.nickname}\"",
-                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
-                        color = RosePrimary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.md))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -369,15 +367,17 @@ fun WifeProfileScreen(
                         ProfileStatItem(label = "Ngày cưới", value = DateUtils.formatDisplayDate(profile.weddingDate).ifBlank { "Chưa nhập" })
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.md))
 
                     OutlinedButton(
                         onClick = { showEditProfileDialog = true },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RosePrimary)
+                        shape = LanaShapes.large,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(LanaSpacing.sm))
                         Text("Chỉnh sửa thông tin vợ")
                     }
                 }
@@ -496,9 +496,9 @@ fun WifeProfileScreen(
                 onEdit = { showEditProfileDialog = true }
             ) {
                 Text(
-                    text = profile.generalNotes,
+                    text = profile.generalNotes.ifBlank { "Chưa có ghi chú" },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -507,32 +507,12 @@ fun WifeProfileScreen(
 
         // Section: Secret Wishlist
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🎁", fontSize = 20.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Wishlist Bí Mật Của Vợ",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Button(
-                    onClick = { showAddWishDialog = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Thêm món", fontSize = 12.sp)
-                }
-            }
+            LanaSectionHeader(
+                title = "Wishlist của vợ",
+                actionLabel = "Thêm món",
+                onAction = { showAddWishDialog = true },
+                modifier = Modifier.padding(top = LanaSpacing.md)
+            )
         }
 
         if (wishlist.isEmpty()) {
@@ -543,21 +523,17 @@ fun WifeProfileScreen(
                     subtitle = "Ghi lại những món đồ vợ thích để không bí ý tưởng khi mua quà!",
                     actionLabel = "+ Thêm món đồ",
                     onAction = { showAddWishDialog = true },
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.sm)
                 )
             }
         } else {
             items(wishlist) { wish ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = CardBackground,
+                LanaGroupedCard(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    shadowElevation = 1.dp
+                        .padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.xs)
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(LanaSpacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
@@ -565,34 +541,43 @@ fun WifeProfileScreen(
                             onCheckedChange = { wishlistViewModel.toggleWishlistItem(wish.id) },
                             colors = CheckboxDefaults.colors(checkedColor = MintSuccess)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(LanaSpacing.sm))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = wish.title,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
-                                color = if (wish.isPurchased) TextMuted else TextPrimary
+                                color = if (wish.isPurchased) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
                             )
                             if (wish.estimatedPrice.isNotBlank()) {
                                 Text(
                                     text = "Giá: ${wish.estimatedPrice} • ${wish.category}",
-                                    fontSize = 12.sp,
-                                    color = RosePrimary
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             if (wish.note.isNotBlank()) {
                                 Text(
                                     text = wish.note,
-                                    fontSize = 12.sp,
-                                    color = TextSecondary
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                         IconButton(
                             onClick = { wishPendingDelete = wish },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa", tint = TextMuted, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Default.DeleteOutline,
+                                contentDescription = "Xóa ${wish.title}",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -608,21 +593,16 @@ fun CardSection(
     onEdit: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = CardBackground,
-        modifier = Modifier.fillMaxWidth(),
-        shadowElevation = 2.dp
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    LanaGroupedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(LanaSpacing.lg)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Text(emoji, fontSize = 20.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(LanaSpacing.sm))
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
@@ -630,14 +610,19 @@ fun CardSection(
                     )
                 }
 
-                IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Edit, contentDescription = "Sửa", tint = RosePrimary, modifier = Modifier.size(18.dp))
+                IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        Icons.Default.Edit,
+                        contentDescription = "Sửa $title",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = DividerColor)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(LanaSpacing.sm))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(modifier = Modifier.height(LanaSpacing.sm))
 
             content()
         }
@@ -649,21 +634,21 @@ fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
+            .padding(vertical = LanaSpacing.xs),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
-            fontSize = 13.sp,
-            color = TextSecondary,
-            modifier = Modifier.weight(0.4f)
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(0.42f)
         )
         Text(
-            text = value,
-            fontSize = 13.sp,
+            text = value.ifBlank { "Chưa cập nhật" },
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = TextPrimary,
-            modifier = Modifier.weight(0.6f)
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(0.58f)
         )
     }
 }
@@ -671,9 +656,18 @@ fun DetailRow(label: String, value: String) {
 @Composable
 fun ProfileStatItem(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, fontSize = 11.sp, color = TextMuted)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+        Spacer(modifier = Modifier.height(LanaSpacing.xs))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
 }
 

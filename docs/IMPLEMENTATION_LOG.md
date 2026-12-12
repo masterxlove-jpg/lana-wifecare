@@ -81,6 +81,21 @@ Recommended pilot: Dashboard, then Cycle, using existing behavior and state.
 - Small-screen and large-font check.
 - Instrumented Compose test execution on an emulator or compatible signed build.
 
+## 2026-12-12 – Giai đoạn 4/Feature Redesign
+
+### Completed
+
+- Redesign pilot Vợ Yêu with LanaHeroSurface, grouped profile sections and grouped wishlist cards.
+- Redesign Kỷ Niệm with LanaSectionHeader and LanaGroupedCard for gifts and diary entries.
+- Redesign Bí Kíp with LanaHeroSurface, grouped date idea, quote cards and commandments.
+- Preserved profile update, wishlist, anniversary, gift, diary and romantic copy behavior.
+
+### Validation
+
+- `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- Profile, Anniversary and Toolkit code compiled with no diagnostics.
+- Remaining QA: real-device screenshot, dark/system theme and instrumented Compose tests.
+
 ## Change checkpoints
 
 Use focused commits per approved stage:

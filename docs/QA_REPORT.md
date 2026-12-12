@@ -66,3 +66,11 @@ Do not report full UI modernization complete until the five screens are redesign
 - `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
 - Samsung A17 real-device install: not completed with a compatible signed APK in this session.
 - Instrumented Compose tests: added, execution pending on emulator or compatible device build.
+
+## Feature Redesign - 2026-12-12
+
+- Vợ Yêu: redesign hero, grouped profile sections and wishlist cards completed.
+- Kỷ Niệm: grouped countdown, gift history and diary sections completed.
+- Bí Kíp: grouped date idea, quote and rules presentation completed.
+- `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- Real-device visual QA remains pending because the existing release signing APK could not be replaced by a debug APK on the A17 in this session.

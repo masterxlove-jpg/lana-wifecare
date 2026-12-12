@@ -36,6 +36,9 @@ import com.lana.wifecare.theme.*
 import com.lana.wifecare.ui.components.ConfirmDeleteDialog
 import com.lana.wifecare.ui.components.DatePickerField
 import com.lana.wifecare.ui.components.EmptyStateCard
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaHeroSurface
+import com.lana.wifecare.ui.components.LanaSectionHeader
 import com.lana.wifecare.utils.DateUtils
 import com.lana.wifecare.viewmodel.AnniversaryViewModel
 
@@ -478,34 +481,12 @@ fun AnniversaryScreen(
 
         // Section: Gift History Log
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("📜", fontSize = 20.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text(
-                            text = "Lịch Sử Quà Đã Tặng",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Tránh mua trùng quà & ghi lại nụ cười của vợ",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                    }
-                }
-
-                TextButton(onClick = { showAddGiftDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = RosePrimary, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(2.dp))
-                    Text("Ghi quà", color = RosePrimary, fontSize = 12.sp)
-                }
-            }
+            LanaSectionHeader(
+                title = "Lịch sử quà đã tặng",
+                actionLabel = "Ghi quà",
+                onAction = { showAddGiftDialog = true },
+                modifier = Modifier.padding(top = LanaSpacing.lg)
+            )
         }
 
         if (gifts.isEmpty()) {
@@ -521,74 +502,32 @@ fun AnniversaryScreen(
             }
         } else {
             items(gifts) { gift ->
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = CardBackground,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                shadowElevation = 1.dp
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                LanaGroupedCard(
+                    modifier = Modifier.padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.xs)
                 ) {
-                    Text("🎀", fontSize = 22.sp)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = gift.giftName,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "${gift.occasion} (${gift.year})",
-                            fontSize = 12.sp,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = "Phản hồi: \"${gift.reaction}\"",
-                            fontSize = 12.sp,
-                            color = MintSuccess
-                        )
-                    }
-                }
-            }
-        }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("📔 Nhật ký & ảnh", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                TextButton(onClick = { showAddDiaryDialog = true }) { Text("Thêm nhật ký", color = RosePrimary) }
-            }
-        }
-        if (diaryEntries.isEmpty()) {
-            item { EmptyStateCard(emoji = "📷", title = "Chưa có nhật ký có ảnh", subtitle = "Lưu một khoảnh khắc cùng ghi chú của bạn.", actionLabel = "+ Thêm nhật ký", onAction = { showAddDiaryDialog = true }) }
-        } else {
-            items(diaryEntries) { entry ->
-                Surface(shape = RoundedCornerShape(14.dp), color = CardBackground, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(entry.title, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                Text(DateUtils.formatDisplayDate(entry.entryDate), fontSize = 12.sp, color = TextSecondary)
-                            }
-                            IconButton(onClick = { viewModel.deleteDiaryEntry(entry.id) }, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa nhật ký", tint = TextMuted)
-                            }
-                        }
-                        if (entry.note.isNotBlank()) Text(entry.note, modifier = Modifier.padding(top = 6.dp), color = TextPrimary)
-                        if (entry.imageBase64.isNotBlank()) {
-                            val bitmap = remember(entry.imageBase64) {
-                                runCatching { BitmapFactory.decodeByteArray(Base64.decode(entry.imageBase64, Base64.DEFAULT), 0, Base64.decode(entry.imageBase64, Base64.DEFAULT).size) }.getOrNull()
-                            }
-                            bitmap?.let {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Image(bitmap = it.asImageBitmap(), contentDescription = "Ảnh nhật ký", modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)))
-                            }
+                    Row(
+                        modifier = Modifier.padding(LanaSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🎀", fontSize = 22.sp)
+                        Spacer(modifier = Modifier.width(LanaSpacing.md))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = gift.giftName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${gift.occasion} (${gift.year})",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "Phản hồi: \"${gift.reaction}\"",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
@@ -596,6 +535,90 @@ fun AnniversaryScreen(
         }
 
         item { Spacer(modifier = Modifier.height(20.dp)) }
+
+        // Section: Diary Entries
+        item {
+            LanaSectionHeader(
+                title = "Nhật ký có ảnh",
+                actionLabel = "Thêm nhật ký",
+                onAction = { showAddDiaryDialog = true },
+                modifier = Modifier.padding(top = LanaSpacing.lg)
+            )
+        }
+
+        if (diaryEntries.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    emoji = "📷",
+                    title = "Chưa có nhật ký có ảnh",
+                    subtitle = "Lưu một khoảnh khắc cùng ghi chú của bạn.",
+                    actionLabel = "+ Thêm nhật ký",
+                    onAction = { showAddDiaryDialog = true }
+                )
+            }
+        } else {
+            items(diaryEntries) { entry ->
+                LanaGroupedCard(
+                    modifier = Modifier.padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.xs)
+                ) {
+                    Column(modifier = Modifier.padding(LanaSpacing.md)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    entry.title,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    DateUtils.formatDisplayDate(entry.entryDate),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            IconButton(
+                                onClick = { viewModel.deleteDiaryEntry(entry.id) },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.DeleteOutline,
+                                    contentDescription = "Xóa nhật ký",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (entry.note.isNotBlank()) {
+                            Text(
+                                entry.note,
+                                modifier = Modifier.padding(top = LanaSpacing.sm),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (entry.imageBase64.isNotBlank()) {
+                            val bytes = Base64.decode(entry.imageBase64, Base64.DEFAULT)
+                            val bitmap = remember(entry.imageBase64) {
+                                runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+                            }
+                            bitmap?.let {
+                                Spacer(modifier = Modifier.height(LanaSpacing.sm))
+                                Image(
+                                    bitmap = it.asImageBitmap(),
+                                    contentDescription = "Ảnh nhật ký",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(180.dp)
+                                        .clip(LanaShapes.small)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(LanaSpacing.xxl)) }
     }
 }
 

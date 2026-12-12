@@ -101,4 +101,18 @@ class ReleaseFlowComposeTest {
         composeRule.onNodeWithText("Thiết lập chu kỳ").performClick()
         composeRule.onNodeWithText("Cập nhật Chu Kỳ Vợ").assertIsDisplayed()
     }
+
+    @Test
+    fun wife_profile_exposes_hero_and_wishlist() {
+        composeRule.setContent {
+            WifeCareTheme {
+                WifeProfileScreen(
+                    profile = WifeProfile(fullName = "Lan", nickname = "Bắp", birthday = "1995-08-20", weddingDate = "2020-10-10"),
+                    onProfileUpdated = {}
+                )
+            }
+        }
+        composeRule.onNodeWithText("Lan").assertIsDisplayed()
+        composeRule.onNodeWithText("Wishlist của vợ").assertIsDisplayed()
+    }
 }
