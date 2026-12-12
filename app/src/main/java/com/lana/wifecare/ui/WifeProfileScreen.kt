@@ -34,17 +34,18 @@ import com.lana.wifecare.ui.components.ConfirmDeleteDialog
 import com.lana.wifecare.ui.components.DatePickerField
 import com.lana.wifecare.ui.components.EmptyStateCard
 import com.lana.wifecare.utils.DateUtils
-import com.lana.wifecare.viewmodel.ProfileViewModel
+import com.lana.wifecare.viewmodel.WishlistViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WifeProfileScreen(
     profile: WifeProfile,
     onProfileUpdated: (WifeProfile) -> Unit,
-    viewModel: ProfileViewModel = viewModel()
+    wishlistViewModel: WishlistViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val wishlist by viewModel.wishlist.collectAsStateWithLifecycle()
+    val wishlistUiState by wishlistViewModel.uiState.collectAsStateWithLifecycle()
+    val wishlist = wishlistUiState.items
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showEditDrinkDialog by remember { mutableStateOf(false) }
@@ -56,7 +57,7 @@ fun WifeProfileScreen(
         ConfirmDeleteDialog(
             title = "Xóa khỏi Wishlist?",
             message = "Bạn có chắc muốn xóa \"${pending.title}\" khỏi Wishlist của vợ?",
-            onConfirm = { viewModel.deleteWishlistItem(pending.id) },
+            onConfirm = { wishlistViewModel.deleteWishlistItem(pending.id) },
             onDismiss = { wishPendingDelete = null }
         )
     }
@@ -84,7 +85,7 @@ fun WifeProfileScreen(
                         value = wishTitle,
                         onValueChange = { wishTitle = it },
                         label = { Text("Tên món đồ vợ thích") },
-                        placeholder = { Text("Ví dụ: Son dưỡng Dior, Túi Charles & Keith...") },
+                        placeholder = { Text("Nhập tên món đồ vợ thích") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -92,7 +93,7 @@ fun WifeProfileScreen(
                         value = wishPrice,
                         onValueChange = { wishPrice = it },
                         label = { Text("Giá ước tính") },
-                        placeholder = { Text("Ví dụ: 800.000 đ") },
+                        placeholder = { Text("Nhập giá ước tính") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -115,7 +116,7 @@ fun WifeProfileScreen(
                 Button(
                     onClick = {
                         if (wishTitle.isNotBlank()) {
-                            viewModel.addWishlistItem(wishTitle.trim(), wishPrice.trim(), wishCategory.trim(), wishNote.trim())
+                            wishlistViewModel.addWishlistItem(wishTitle.trim(), wishPrice.trim(), wishCategory.trim(), wishNote.trim())
                             showAddWishDialog = false
                         }
                     },
@@ -252,7 +253,7 @@ fun WifeProfileScreen(
                         value = bDay,
                         onValueChange = { bDay = it },
                         label = "Ngày sinh (yyyy-MM-dd)",
-                        placeholder = "2001-11-17",
+                        placeholder = "Chọn ngày",
                         isError = isBirthdayError,
                         supportingText = "Định dạng hợp lệ: yyyy-MM-dd"
                     )
@@ -261,7 +262,7 @@ fun WifeProfileScreen(
                         value = wDay,
                         onValueChange = { wDay = it },
                         label = "Ngày cưới (yyyy-MM-dd)",
-                        placeholder = "2024-11-17",
+                        placeholder = "Chọn ngày",
                         isError = isWeddingDateError,
                         supportingText = "Định dạng hợp lệ: yyyy-MM-dd"
                     )
@@ -270,7 +271,7 @@ fun WifeProfileScreen(
                         value = dStart,
                         onValueChange = { dStart = it },
                         label = "Ngày bắt đầu yêu (yyyy-MM-dd)",
-                        placeholder = "2022-11-17",
+                        placeholder = "Chọn ngày",
                         isError = isDatingStartError,
                         supportingText = "Định dạng hợp lệ: yyyy-MM-dd"
                     )
@@ -561,7 +562,7 @@ fun WifeProfileScreen(
                     ) {
                         Checkbox(
                             checked = wish.isPurchased,
-                            onCheckedChange = { viewModel.toggleWishlistItem(wish.id) },
+                            onCheckedChange = { wishlistViewModel.toggleWishlistItem(wish.id) },
                             colors = CheckboxDefaults.colors(checkedColor = MintSuccess)
                         )
                         Spacer(modifier = Modifier.width(8.dp))

@@ -10,35 +10,43 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
-class ProfileViewModel(application: Application) : AndroidViewModel(application) {
+data class WishlistUiState(
+    val items: List<WishlistItem> = emptyList()
+)
+
+class WishlistViewModel(application: Application) : AndroidViewModel(application) {
     private val wishlistRepo = WishlistRepository(DataManager(application))
 
-    private val _wishlist = MutableStateFlow<List<WishlistItem>>(emptyList())
-    val wishlist: StateFlow<List<WishlistItem>> = _wishlist.asStateFlow()
+    private val _uiState = MutableStateFlow(WishlistUiState())
+    val uiState: StateFlow<WishlistUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            _wishlist.value = wishlistRepo.getWishlist()
+        viewModelScope.launch {
+            wishlistRepo.observeWishlist()
+                .distinctUntilChanged()
+                .collect { items -> _uiState.value = WishlistUiState(items) }
         }
     }
 
     fun addWishlistItem(title: String, estimatedPrice: String, category: String, note: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            _wishlist.value = wishlistRepo.addWishlistItem(title, estimatedPrice, category, note)
+            wishlistRepo.addWishlistItem(title, estimatedPrice, category, note)
         }
     }
 
     fun toggleWishlistItem(id: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            _wishlist.value = wishlistRepo.toggleWishlistItem(id)
+            wishlistRepo.toggleWishlistItem(id)
         }
     }
 
     fun deleteWishlistItem(id: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            _wishlist.value = wishlistRepo.deleteWishlistItem(id)
+            wishlistRepo.deleteWishlistItem(id)
         }
     }
 }
