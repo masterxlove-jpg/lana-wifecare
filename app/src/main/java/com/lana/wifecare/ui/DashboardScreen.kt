@@ -30,6 +30,9 @@ import com.lana.wifecare.data.*
 import com.lana.wifecare.theme.*
 import com.lana.wifecare.ui.components.ConfirmDeleteDialog
 import com.lana.wifecare.ui.components.EmptyStateCard
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaHeroSurface
+import com.lana.wifecare.ui.components.LanaSectionHeader
 import com.lana.wifecare.viewmodel.DashboardViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -177,44 +180,36 @@ fun DashboardScreen(
 
         // Top Header Banner with Gradient
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(RosePrimary, RoseDark)
-                        )
-                    )
-                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            LanaHeroSurface(
+                modifier = Modifier.padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.md)
             ) {
-                Column {
+                Column(modifier = Modifier.padding(LanaSpacing.xl)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Xin chào Chồng Yêu! 👋",
-                                color = Color.White.copy(alpha = 0.9f),
-                                fontSize = 14.sp
+                                text = "Hôm nay",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(LanaSpacing.xs))
                             Text(
-                                text = "Hôm nay chăm ${profile.nickname}",
-                                color = Color.White,
+                                text = "Chăm ${profile.nickname} thật chu đáo",
                                 style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
 
-                        // Heart Badge
                         Surface(
                             shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.2f),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
                             modifier = Modifier
                                 .size(48.dp)
-                                .clickable { onNavigateToProfile() }
+                                .clickable(onClick = onNavigateToProfile)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(profile.avatarEmoji, fontSize = 24.sp)
@@ -222,35 +217,27 @@ fun DashboardScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(LanaSpacing.lg))
 
-                    // Days in love banner
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White.copy(alpha = 0.18f),
-                        modifier = Modifier.fillMaxWidth()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f))
+                    Spacer(modifier = Modifier.height(LanaSpacing.md))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("❤️", fontSize = 18.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "Đã đồng hành bên nhau",
-                                    color = Color.White,
-                                    fontSize = 13.sp
-                                )
-                            }
-                            Text(
-                                text = "$daysTogether ngày",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                        }
+                        Text(
+                            text = "Đã đồng hành",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "$daysTogether ngày",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                 }
             }
@@ -567,57 +554,37 @@ fun DashboardScreen(
 
         // Daily Husband Care Checklist Header
         item {
-            Column(
+            LanaSectionHeader(
+                title = "Nhiệm vụ Yêu Vợ hôm nay",
+                actionLabel = "Thêm việc",
+                onAction = { showAddTaskDialog = true },
+                modifier = Modifier.padding(top = LanaSpacing.md)
+            )
+        }
+
+        // Task Progress Summary
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
+                    .padding(horizontal = LanaSpacing.lg, vertical = LanaSpacing.sm)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("📋", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Nhiệm vụ Yêu Vợ hôm nay",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    TextButton(onClick = { showAddTaskDialog = true }) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Text("Thêm việc", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Progress Bar
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    LinearProgressIndicator(
-                        progress = { taskProgress },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "$completedTasksCount/$totalTasksCount việc",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                LinearProgressIndicator(
+                    progress = { taskProgress },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(8.dp)
+                        .clip(LanaShapes.small),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant
+                )
+                Spacer(modifier = Modifier.width(LanaSpacing.sm))
+                Text(
+                    text = "$completedTasksCount/$totalTasksCount việc",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
@@ -680,6 +647,62 @@ fun DashboardScreen(
                         ) {
                             Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
+                    }
+                }
+            }
+        }
+
+        item {
+            LanaSectionHeader(
+                title = "Điểm chú ý hôm nay",
+                modifier = Modifier.padding(top = LanaSpacing.sm)
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LanaSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(LanaSpacing.md)
+            ) {
+                LanaGroupedCard(
+                    modifier = Modifier.weight(1f),
+                    onClick = onNavigateToCycle
+                ) {
+                    Column(modifier = Modifier.padding(LanaSpacing.md)) {
+                        Text("${cyclePhaseInfo.emoji}", fontSize = 20.sp)
+                        Spacer(modifier = Modifier.height(LanaSpacing.sm))
+                        Text(
+                            text = "Chu kỳ",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (dayOfCycle > 0) "Ngày $dayOfCycle" else "Chưa thiết lập",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                LanaGroupedCard(
+                    modifier = Modifier.weight(1f),
+                    onClick = onNavigateToAnniversary
+                ) {
+                    Column(modifier = Modifier.padding(LanaSpacing.md)) {
+                        Text("🎉", fontSize = 20.sp)
+                        Spacer(modifier = Modifier.height(LanaSpacing.sm))
+                        Text(
+                            text = "Kỷ niệm",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (upcomingAnniversary != null) "Còn $daysUntilUpcoming ngày" else "Chưa có dịp gần",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

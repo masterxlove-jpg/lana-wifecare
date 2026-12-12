@@ -57,3 +57,12 @@ Audit/setup QA only. No full visual redesign or architecture migration has been 
 ## Sign-off note
 
 Do not report full UI modernization complete until the five screens are redesigned or incrementally migrated and validated on a real Android device.
+
+## Dashboard/Cycle Pilot - 2026-12-12
+
+- Dashboard pilot implemented and compiled.
+- Cycle setup pilot fixed so the setup action opens the existing update dialog.
+- Compose test cases added for Dashboard hierarchy and Cycle setup dialog.
+- `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- Samsung A17 real-device install: not completed with a compatible signed APK in this session.
+- Instrumented Compose tests: added, execution pending on emulator or compatible device build.

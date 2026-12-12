@@ -59,6 +59,28 @@ Recommended pilot: Dashboard, then Cycle, using existing behavior and state.
 - `DataManager` remains a compatibility boundary during persisted-data migration.
 - Next implementation step is the Dashboard/Cycle screen pilot, not a full repository rewrite.
 
+## 2026-12-12 – Giai đoạn 3/Dashboard-Cycle Pilot
+
+### Completed
+
+- Redesign pilot Dashboard with LanaHeroSurface, quick-action cards and LanaSectionHeader.
+- Redesign pilot Cycle setup state and ensure the setup button opens the update dialog.
+- Added Compose test coverage for Dashboard hierarchy and Cycle setup dialog.
+- Preserved cycle persistence, phase calculation and existing task callbacks.
+
+### Validation
+
+- `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- Debug APK assembled successfully.
+- Signed release build used a compatibility check on the physical Samsung A17 but local release signing was not configured after credentials were removed from `gradle.properties`; the resulting APK was unsigned for this checkout.
+
+### Remaining pilot QA
+
+- Real-device Dashboard/Cycle screenshots.
+- Theme light/dark/system check.
+- Small-screen and large-font check.
+- Instrumented Compose test execution on an emulator or compatible signed build.
+
 ## Change checkpoints
 
 Use focused commits per approved stage:
