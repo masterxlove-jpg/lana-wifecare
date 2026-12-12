@@ -116,7 +116,7 @@ fun DashboardScreen(
                             showAddTaskDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Thêm")
                 }
@@ -132,14 +132,14 @@ fun DashboardScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceBackground),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         if (!profile.isProfileComplete()) {
             item {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = CardBackground,
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -154,19 +154,18 @@ fun DashboardScreen(
                         Text(
                             text = "Chưa có hồ sơ vợ yêu",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Lana cần tên và ngày sinh của vợ để hiển thị dashboard, kỷ niệm và lời nhắn phù hợp.",
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = { onNavigateToProfile() },
-                            colors = ButtonDefaults.buttonColors(containerColor = RosePrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Text("Cập nhật hồ sơ")
                         }
@@ -306,7 +305,7 @@ fun DashboardScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -323,7 +322,7 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(RoseSoft),
+                                .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("💌", fontSize = 18.sp)
@@ -333,17 +332,16 @@ fun DashboardScreen(
                             Text(
                                 text = "Bí kíp yêu vợ",
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimary,
                                 fontSize = 14.sp
                             )
                             Text(
                                 text = "Mẹo dịu tâm trạng, làm vợ thấy được yêu thương",
                                 fontSize = 12.sp,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = RosePrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -352,7 +350,7 @@ fun DashboardScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -373,22 +371,22 @@ fun DashboardScreen(
                                     text = cyclePhaseInfo.title,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = RoseDark
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "Ngày ${dayOfCycle} · ${cyclePhaseInfo.durationText}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = RoseSoft
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 text = "Chi tiết >",
-                                color = RosePrimary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -397,26 +395,25 @@ fun DashboardScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    HorizontalDivider(color = DividerColor)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
                         text = "💡 Lời nhắc người chồng hôm nay:",
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        color = TextPrimary
+                        fontSize = 13.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = cyclePhaseInfo.husbandAdvice,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = SurfaceBackground,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -428,7 +425,7 @@ fun DashboardScreen(
                             Text(
                                 text = "Nên tẩm bổ: " + cyclePhaseInfo.recommendedFoods,
                                 fontSize = 12.sp,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -440,7 +437,7 @@ fun DashboardScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = CardBackground,
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -464,7 +461,7 @@ fun DashboardScreen(
 
                         Button(
                             onClick = { copyDrinkOrder() },
-                            colors = ButtonDefaults.buttonColors(containerColor = PeachAccent),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
@@ -478,23 +475,22 @@ fun DashboardScreen(
                     Text(
                         text = profile.drinkOrder.drinkName,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = TextPrimary
+                        fontSize = 15.sp
                     )
                     Text(
                         text = "• Đường: ${profile.drinkOrder.sugarLevel} | Đá: ${profile.drinkOrder.iceLevel}",
                         fontSize = 13.sp,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "• Topping: ${profile.drinkOrder.toppings}",
                         fontSize = 13.sp,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "• Ghi chú: ${profile.drinkOrder.specialNote}",
                         fontSize = 12.sp,
-                        color = TextMuted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -505,7 +501,7 @@ fun DashboardScreen(
             if (upcomingAnniversary != null) {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = CardBackground,
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -525,7 +521,7 @@ fun DashboardScreen(
                                 modifier = Modifier
                                     .size(46.dp)
                                     .clip(CircleShape)
-                                    .background(RoseSoft),
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("🎉", fontSize = 22.sp)
@@ -535,18 +531,17 @@ fun DashboardScreen(
                                 Text(
                                     text = "Dịp kỷ niệm sắp tới",
                                     fontSize = 12.sp,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = upcomingAnniversary.title,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = TextPrimary
+                                    fontSize = 15.sp
                                 )
                                 Text(
                                     text = "Gợi ý: " + upcomingAnniversary.giftIdea,
                                     fontSize = 12.sp,
-                                    color = RosePrimary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1
                                 )
                             }
@@ -556,13 +551,13 @@ fun DashboardScreen(
                             Text(
                                 text = "Còn",
                                 fontSize = 11.sp,
-                                color = TextMuted
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "$daysUntilUpcoming ngày",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
-                                color = RoseDark
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -593,9 +588,9 @@ fun DashboardScreen(
                     }
 
                     TextButton(onClick = { showAddTaskDialog = true }) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = RosePrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(2.dp))
-                        Text("Thêm việc", color = RosePrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("Thêm việc", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
                 }
 
@@ -612,15 +607,15 @@ fun DashboardScreen(
                             .weight(1f)
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = RosePrimary,
-                        trackColor = DividerColor
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "$completedTasksCount/$totalTasksCount việc",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -642,7 +637,11 @@ fun DashboardScreen(
             items(tasks) { task ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (task.isCompleted) RoseSoft.copy(alpha = 0.5f) else CardBackground,
+                    color = if (task.isCompleted) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 3.dp)
@@ -655,7 +654,7 @@ fun DashboardScreen(
                         Checkbox(
                             checked = task.isCompleted,
                             onCheckedChange = { viewModel.toggleTask(task.id) },
-                            colors = CheckboxDefaults.colors(checkedColor = RosePrimary)
+                            colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -663,19 +662,23 @@ fun DashboardScreen(
                                 text = task.title,
                                 fontSize = 14.sp,
                                 fontWeight = if (task.isCompleted) FontWeight.Normal else FontWeight.Medium,
-                                color = if (task.isCompleted) TextMuted else TextPrimary
+                                color = if (task.isCompleted) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
                             )
                             Text(
                                 text = task.category,
                                 fontSize = 11.sp,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         IconButton(
                             onClick = { taskPendingDelete = task },
                             modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa", tint = TextMuted, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         }
                     }
                 }

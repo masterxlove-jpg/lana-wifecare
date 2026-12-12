@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -21,7 +22,9 @@ private val LightColorScheme = lightColorScheme(
     onBackground = TextPrimary,
     surface = CardBackground,
     onSurface = TextPrimary,
+    surfaceVariant = RoseSoft,
     onSurfaceVariant = TextSecondary,
+    outlineVariant = DividerColor,
     error = RedAlert,
     onError = CardBackground
 )
@@ -37,7 +40,9 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = DarkTextPrimary,
     surface = DarkCardBackground,
     onSurface = DarkTextPrimary,
+    surfaceVariant = DarkRoseSoft,
     onSurfaceVariant = DarkTextSecondary,
+    outlineVariant = Color(0xFF4A3F43),
     error = RedAlert,
     onError = CardBackground
 )
