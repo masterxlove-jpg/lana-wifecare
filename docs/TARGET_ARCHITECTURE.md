@@ -99,3 +99,11 @@ Do not add Hilt, Koin or a custom service locator in the first redesign phase. T
 ## Architectural decision
 
 Use incremental package-based MVVM/UDF and shared Compose design components. Do not introduce multi-module Gradle or broad repository rewrites before the UI is accepted and stable.
+
+## Implemented foundation checkpoint
+
+- `theme/Color.kt` defines Lana Premium brand values alongside compatibility values.
+- `theme/Theme.kt` maps Lana values to Material 3 semantic roles.
+- `theme/DesignTokens.kt` centralizes spacing, shapes, elevation and motion.
+- `ui/components/CommonComponents.kt` provides grouped card, section header, hero, metric, loading and error foundations.
+- Existing navigation and feature ViewModels remain unchanged at this checkpoint.

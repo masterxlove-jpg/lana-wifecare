@@ -18,3 +18,15 @@ object LanaShapes {
     val large = RoundedCornerShape(20.dp)
     val extraLarge = RoundedCornerShape(24.dp)
 }
+
+object LanaElevation {
+    val none = 0.dp
+    val low = 1.dp
+    val medium = 2.dp
+    val raised = 4.dp
+}
+
+object LanaMotion {
+    const val enterMillis = 180
+    const val exitMillis = 120
+}

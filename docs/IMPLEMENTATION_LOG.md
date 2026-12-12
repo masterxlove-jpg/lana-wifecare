@@ -42,6 +42,23 @@ No full feature redesign or broad architecture migration is applied yet. The nex
 
 Recommended pilot: Dashboard, then Cycle, using existing behavior and state.
 
+## 2026-12-12 – Giai đoạn 2/Design Foundation
+
+### Completed
+
+- Added Lana Premium brand tokens: Ruby, Rose, Peach, Blush, Burgundy, Ivory, Charcoal and Muted.
+- Mapped Lana brand values into Material 3 light/dark semantic roles.
+- Added canonical spacing, shape, elevation and motion tokens.
+- Added reusable `LanaHeroSurface`, `LanaMetricCard`, `LanaLoadingState`, `LanaErrorState`, `LanaSectionHeader` and `LanaGroupedCard` foundation components.
+- Preserved the existing package structure and navigation behavior.
+
+### Decision
+
+- No broad package rewrite or dependency-injection framework is introduced.
+- MVVM/UDF remains incremental; feature ViewModels and existing repositories stay in place.
+- `DataManager` remains a compatibility boundary during persisted-data migration.
+- Next implementation step is the Dashboard/Cycle screen pilot, not a full repository rewrite.
+
 ## Change checkpoints
 
 Use focused commits per approved stage:

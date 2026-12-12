@@ -25,6 +25,20 @@ Audit/setup QA only. No full visual redesign or architecture migration has been 
 - Debug APK: assembled successfully.
 - Workspace branch: `feature/lana-premium-ui`.
 
+## Design Foundation validation - 2026-12-12
+
+- `gradlew.bat lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- Semantic brand roles and reusable foundation components compiled without diagnostics.
+- Unit tests and lint executed successfully.
+- Debug APK assembled successfully.
+
+### Remaining visual QA
+
+- Dashboard pilot screenshot on Samsung A17.
+- Cycle setup/populated screenshot on Samsung A17.
+- Light/dark/system theme verification.
+- Small-screen and large-font verification.
+
 ## Pending checks
 
 - [ ] Full application build after setup changes
