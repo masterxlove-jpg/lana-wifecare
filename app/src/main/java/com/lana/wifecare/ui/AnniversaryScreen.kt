@@ -38,10 +38,6 @@ fun AnniversaryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(profile) {
-        viewModel.load(profile)
-    }
-
     val anniversaries = uiState.anniversaries
     val gifts = uiState.gifts
 
@@ -82,7 +78,7 @@ fun AnniversaryScreen(
                         value = aTitle,
                         onValueChange = { aTitle = it },
                         label = { Text("Tên dịp kỷ niệm") },
-                        placeholder = { Text("Ví dụ: Kỷ niệm chuyến du lịch đầu tiên...") },
+                        placeholder = { Text("Nhập tên dịp kỷ niệm") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -90,7 +86,7 @@ fun AnniversaryScreen(
                         value = aDate,
                         onValueChange = { aDate = it },
                         label = "Ngày (yyyy-MM-dd)",
-                        placeholder = "2024-05-18",
+                        placeholder = "Chọn ngày",
                         isError = isDateError,
                         supportingText = "Định dạng hợp lệ: yyyy-MM-dd"
                     )
@@ -135,16 +131,16 @@ fun AnniversaryScreen(
         var gOccasion by rememberSaveable { mutableStateOf("") }
         var gName by rememberSaveable { mutableStateOf("") }
         var gYear by rememberSaveable { mutableStateOf(LocalDate.now().year.toString()) }
-        var gReaction by rememberSaveable { mutableStateOf("Vợ rất vui và thích") }
+        var gReaction by rememberSaveable { mutableStateOf("") }
 
         AlertDialog(
             onDismissRequest = { showAddGiftDialog = false },
             title = { Text("Ghi Nhật Ký Quà Đã Tặng", fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    OutlinedTextField(value = gOccasion, onValueChange = { gOccasion = it }, label = { Text("Dịp tặng quà") }, placeholder = { Text("Sinh nhật ${LocalDate.now().year} / 8-3...") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = gOccasion, onValueChange = { gOccasion = it }, label = { Text("Dịp tặng quà") }, placeholder = { Text("Nhập dịp tặng quà") }, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(value = gName, onValueChange = { gName = it }, label = { Text("Tên món quà đã tặng") }, placeholder = { Text("Túi xách / Dây chuyền...") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = gName, onValueChange = { gName = it }, label = { Text("Tên món quà đã tặng") }, placeholder = { Text("Nhập tên món quà") }, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(value = gYear, onValueChange = { gYear = it }, label = { Text("Năm tặng") }, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))

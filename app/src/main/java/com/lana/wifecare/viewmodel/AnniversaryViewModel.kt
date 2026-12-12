@@ -9,10 +9,13 @@ import com.lana.wifecare.data.GiftRecord
 import com.lana.wifecare.data.WifeProfile
 import com.lana.wifecare.data.repository.AnniversaryRepository
 import com.lana.wifecare.data.repository.GiftRepository
+import com.lana.wifecare.data.repository.ProfileRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 data class AnniversaryUiState(
@@ -27,6 +30,23 @@ class AnniversaryViewModel(application: Application) : AndroidViewModel(applicat
 
     private val _uiState = MutableStateFlow(AnniversaryUiState())
     val uiState: StateFlow<AnniversaryUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            combine(
+                ProfileRepository(dataManager).observeProfile(),
+                anniversaryRepo.observeAnniversaries(),
+                giftRepo.observeGiftRecords()
+            ) { profile, _, gifts ->
+                AnniversaryUiState(
+                    anniversaries = anniversaryRepo.syncWithProfile(profile),
+                    gifts = gifts
+                )
+            }.distinctUntilChanged().collect { state ->
+                _uiState.value = state
+            }
+        }
+    }
 
     fun load(profile: WifeProfile) {
         viewModelScope.launch(Dispatchers.IO) {
