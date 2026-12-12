@@ -12,39 +12,41 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = RosePrimary,
-    onPrimary = CardBackground,
-    primaryContainer = RoseSoft,
-    onPrimaryContainer = RoseDark,
-    secondary = PeachAccent,
-    onSecondary = CardBackground,
-    background = SurfaceBackground,
-    onBackground = TextPrimary,
+    primary = LanaRuby,
+    onPrimary = LanaIvory,
+    primaryContainer = LanaBlush,
+    onPrimaryContainer = LanaBurgundy,
+    secondary = LanaRose,
+    onSecondary = LanaIvory,
+    background = LanaIvory,
+    onBackground = LanaCharcoal,
     surface = CardBackground,
-    onSurface = TextPrimary,
-    surfaceVariant = RoseSoft,
-    onSurfaceVariant = TextSecondary,
+    onSurface = LanaCharcoal,
+    surfaceVariant = LanaBlush,
+    onSurfaceVariant = LanaMuted,
+    outline = RoseBorder,
     outlineVariant = DividerColor,
     error = RedAlert,
-    onError = CardBackground
+    onError = LanaIvory
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = RoseLight,
-    onPrimary = DarkSurfaceBackground,
+    primary = LanaPeach,
+    onPrimary = LanaBurgundy,
     primaryContainer = DarkRoseSoft,
-    onPrimaryContainer = RoseLight,
-    secondary = PeachAccent,
-    onSecondary = DarkSurfaceBackground,
+    onPrimaryContainer = LanaPeach,
+    secondary = LanaRose,
+    onSecondary = LanaIvory,
     background = DarkSurfaceBackground,
     onBackground = DarkTextPrimary,
     surface = DarkCardBackground,
     onSurface = DarkTextPrimary,
     surfaceVariant = DarkRoseSoft,
     onSurfaceVariant = DarkTextSecondary,
+    outline = Color(0xFF725A63),
     outlineVariant = Color(0xFF4A3F43),
     error = RedAlert,
-    onError = CardBackground
+    onError = LanaIvory
 )
 
 @Composable

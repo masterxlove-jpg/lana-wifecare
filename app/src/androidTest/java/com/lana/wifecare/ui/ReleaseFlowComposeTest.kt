@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -50,7 +51,9 @@ class ReleaseFlowComposeTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Hôm nay chăm Bắp").assertIsDisplayed()
+        composeRule.onNodeWithText("Hôm nay chăm Bắp").assertDoesNotExist()
+        composeRule.onNodeWithText("Chăm Bắp thật chu đáo").assertIsDisplayed()
+        composeRule.onNodeWithText("Điểm chú ý hôm nay").assertIsDisplayed()
 
         composeRule.setContent {
             val profile = WifeProfile(fullName = "Lan", nickname = "Bắp", birthday = "1995-08-20", weddingDate = "2020-10-10")
@@ -83,5 +86,50 @@ class ReleaseFlowComposeTest {
         composeRule.onNodeWithText("Thêm nhật ký").assertIsDisplayed()
         composeRule.onNodeWithText("Thêm ngày").performClick()
         composeRule.onNodeWithText("Nhắc quà trước (ngày)").assertIsDisplayed()
+    }
+
+    @Test
+    fun cycle_setup_state_opens_update_dialog() {
+        composeRule.setContent {
+            WifeCareTheme {
+                CycleTrackerScreen(
+                    profile = WifeProfile(fullName = "Lan", nickname = "Bắp", birthday = "1995-08-20")
+                )
+            }
+        }
+        composeRule.onNodeWithText("Thiết lập chu kỳ của vợ").assertIsDisplayed()
+        composeRule.onNodeWithText("Thiết lập chu kỳ").performClick()
+        composeRule.onNodeWithText("Cập nhật Chu Kỳ Vợ").assertIsDisplayed()
+    }
+
+    @Test
+    fun wife_profile_exposes_hero_and_wishlist() {
+        composeRule.setContent {
+            WifeCareTheme {
+                WifeProfileScreen(
+                    profile = WifeProfile(fullName = "Lan", nickname = "Bắp", birthday = "1995-08-20", weddingDate = "2020-10-10"),
+                    onProfileUpdated = {}
+                )
+            }
+        }
+        composeRule.onNodeWithText("Lan").assertIsDisplayed()
+        composeRule.onNodeWithText("Wishlist của vợ").assertIsDisplayed()
+    }
+
+    @Test
+    fun bottom_navigation_exposes_five_primary_destinations() {
+        composeRule.setContent {
+            WifeCareTheme {
+                WifeCareBottomBar(
+                    currentRoute = "dashboard",
+                    onNavigate = {}
+                )
+            }
+        }
+        composeRule.onNodeWithText("Trang chủ").assertIsDisplayed()
+        composeRule.onNodeWithText("Vợ Yêu").assertIsDisplayed()
+        composeRule.onNodeWithText("Chu Kỳ").assertIsDisplayed()
+        composeRule.onNodeWithText("Kỷ Niệm").assertIsDisplayed()
+        composeRule.onNodeWithText("Bí Kíp").assertIsDisplayed()
     }
 }

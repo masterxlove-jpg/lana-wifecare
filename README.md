@@ -125,6 +125,16 @@ Chi tiết xem [`lint-fix-report.md`](lint-fix-report.md).
 - Báo cáo lint: [`lint-fix-report.md`](lint-fix-report.md)
 - Bằng chứng release hiện trạng: [`release-evidence.txt`](release-evidence.txt)
 
+## Tài liệu modernization
+
+- Tổng quan dự án: [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md)
+- Kiến trúc hiện tại: [`docs/CURRENT_ARCHITECTURE.md`](docs/CURRENT_ARCHITECTURE.md)
+- Kiến trúc mục tiêu: [`docs/TARGET_ARCHITECTURE.md`](docs/TARGET_ARCHITECTURE.md)
+- Design system: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)
+- Đặc tả màn hình: [`docs/SCREEN_SPECIFICATIONS.md`](docs/SCREEN_SPECIFICATIONS.md)
+- Nhật ký triển khai: [`docs/IMPLEMENTATION_LOG.md`](docs/IMPLEMENTATION_LOG.md)
+- Hướng dẫn Copilot: [`.github/copilot-instructions.md`](.github/copilot-instructions.md)
+
 ## Riêng tư và mã hóa dữ liệu
 
 - Khóa ứng dụng mặc định **TẮT**. Khi bật trong Cài đặt, Lana dùng `BiometricPrompt` và cho phép PIN/mật khẩu thiết bị làm phương án fallback.

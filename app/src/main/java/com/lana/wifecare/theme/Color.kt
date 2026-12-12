@@ -30,3 +30,13 @@ val TextSecondary = Color(0xFF756A70)
 val TextMuted = Color(0xFFA59B9F)
 val DividerColor = Color(0xFFF0EAEB)
 
+// Lana Premium Family Care brand tokens
+val LanaRuby = Color(0xFFA51D48)
+val LanaRose = Color(0xFFD83D73)
+val LanaPeach = Color(0xFFF58C9C)
+val LanaBlush = Color(0xFFF5D9E1)
+val LanaBurgundy = Color(0xFF351722)
+val LanaIvory = Color(0xFFFFF7F8)
+val LanaCharcoal = Color(0xFF252126)
+val LanaMuted = Color(0xFFB98C9B)
+

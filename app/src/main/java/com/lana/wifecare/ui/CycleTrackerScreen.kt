@@ -23,6 +23,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lana.wifecare.data.*
 import com.lana.wifecare.theme.*
 import com.lana.wifecare.ui.components.DatePickerField
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaHeroSurface
+import com.lana.wifecare.ui.components.LanaSectionHeader
 import com.lana.wifecare.utils.DateUtils
 import com.lana.wifecare.viewmodel.CycleViewModel
 
@@ -35,6 +38,11 @@ fun CycleTrackerScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cycleData = uiState.cycleData
     var showEditCycleDialog by remember { mutableStateOf(false) }
+
+    val dayOfCycle = uiState.dayOfCycle
+    val currentPhase = uiState.currentPhase
+    val nextPeriodDate = uiState.nextPeriodDate
+    val ovulationDate = uiState.ovulationDate
 
     if (!profile.isProfileComplete()) {
         Box(
@@ -72,56 +80,6 @@ fun CycleTrackerScreen(
         }
         return
     }
-
-    if (!cycleData.isComplete()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("🩸", fontSize = 40.sp)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "Thiết lập chu kỳ của vợ",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Thêm ngày hành kinh gần nhất, độ dài chu kỳ và số ngày hành kinh để Lana dự đoán giai đoạn phù hợp.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { showEditCycleDialog = true }) {
-                        Icon(Icons.Default.EditCalendar, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Thiết lập chu kỳ")
-                    }
-                }
-            }
-        }
-        return
-    }
-
-    val dayOfCycle = uiState.dayOfCycle
-    val currentPhase = uiState.currentPhase
-    val nextPeriodDate = uiState.nextPeriodDate
-    val ovulationDate = uiState.ovulationDate
 
     if (showEditCycleDialog) {
         var lastDateStr by rememberSaveable(cycleData) { mutableStateOf(cycleData.lastPeriodDate) }
@@ -221,7 +179,7 @@ fun CycleTrackerScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceBackground),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(16.dp)
     ) {
         // Main Visual Dial Card
@@ -445,12 +403,9 @@ fun CycleTrackerScreen(
 
         // All 4 Phases Handbook Section
         item {
-            Text(
-                text = "📚 CẨM NANG 4 GIAI ĐOẠN CHU KỲ CỦA NÀNG",
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
-                color = TextPrimary,
-                modifier = Modifier.padding(vertical = 4.dp)
+            LanaSectionHeader(
+                title = "Cẩm nang 4 giai đoạn",
+                modifier = Modifier.padding(top = LanaSpacing.md)
             )
         }
 
@@ -481,6 +436,48 @@ fun CycleTrackerScreen(
                 emoji = "💆",
                 summary = "Dễ cáu gắt vô cớ, nhạy cảm, tủi thân, thèm ngọt. Cần: KIÊN NHẪN TUYỆT ĐỐI, không tranh cãi, mua trà sữa/đồ ăn vặt."
             )
+        }
+
+        // Render the redesigned Cycle setup state
+        if (!cycleData.isComplete()) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(LanaSpacing.lg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LanaHeroSurface {
+                        Column(
+                            modifier = Modifier.padding(LanaSpacing.xxl),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("🩸", fontSize = 40.sp)
+                            Spacer(modifier = Modifier.height(LanaSpacing.md))
+                            Text(
+                                text = "Thiết lập chu kỳ của vợ",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(LanaSpacing.sm))
+                            Text(
+                                text = "Thêm ngày hành kinh gần nhất, độ dài chu kỳ và số ngày hành kinh để Lana dự đoán giai đoạn phù hợp.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(LanaSpacing.lg))
+                            Button(onClick = { showEditCycleDialog = true }) {
+                                Icon(Icons.Default.EditCalendar, contentDescription = null)
+                                Spacer(modifier = Modifier.width(LanaSpacing.sm))
+                                Text("Thiết lập chu kỳ")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
