@@ -96,6 +96,28 @@ Recommended pilot: Dashboard, then Cycle, using existing behavior and state.
 - Profile, Anniversary and Toolkit code compiled with no diagnostics.
 - Remaining QA: real-device screenshot, dark/system theme and instrumented Compose tests.
 
+## 2026-12-12 – Giai đoạn 5/UI Integration
+
+### Completed
+
+- Simplified top-bar titles and top-bar visual hierarchy.
+- Migrated bottom navigation selected/unselected colors to semantic Material 3 roles.
+- Preserved the five primary routes and Settings top-bar route.
+- Migrated Settings section cards and controls to Lana grouped presentation where applicable.
+- Added bottom-navigation Compose coverage for five primary destinations.
+
+### Validation
+
+- `gradlew.bat clean lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+- 58 Gradle tasks executed in the clean validation run.
+- Existing warnings remain in DataManager/converters/BiometricPrompt and are not introduced by this UI integration.
+
+### Remaining QA
+
+- Instrumented Compose test execution.
+- Real Samsung A17 route smoke test with a compatible signed APK.
+- Rotation, large font, dark/system theme and app-lock resume matrix.
+
 ## Change checkpoints
 
 Use focused commits per approved stage:

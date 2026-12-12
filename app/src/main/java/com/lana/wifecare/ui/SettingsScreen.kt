@@ -55,6 +55,8 @@ import com.lana.wifecare.theme.RedAlert
 import com.lana.wifecare.theme.RosePrimary
 import com.lana.wifecare.theme.WifeCareTheme
 import com.lana.wifecare.ui.components.ConfirmDeleteDialog
+import com.lana.wifecare.ui.components.LanaGroupedCard
+import com.lana.wifecare.ui.components.LanaSectionHeader
 import com.lana.wifecare.viewmodel.SettingsViewModel
 import com.lana.wifecare.viewmodel.ThemeMode
 
@@ -190,14 +192,12 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaSectionHeader("Nhắc nhở & thông báo")
+        }
+
+        item {
+            LanaGroupedCard {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("🔔 Nhắc nhở & Thông báo", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -229,12 +229,11 @@ fun SettingsScreen(
         }
 
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaSectionHeader("🎨 Giao diện")
+        }
+
+        item {
+            LanaGroupedCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("🎨 Giao diện", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(modifier = Modifier.height(6.dp))
@@ -265,12 +264,11 @@ fun SettingsScreen(
         }
 
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaSectionHeader("🔐 Riêng tư")
+        }
+
+        item {
+            LanaGroupedCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("🔐 Riêng tư", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(modifier = Modifier.height(8.dp))
@@ -328,12 +326,11 @@ fun SettingsScreen(
         }
 
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaSectionHeader("💾 Sao lưu & Khôi phục")
+        }
+
+        item {
+            LanaGroupedCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("💾 Sao lưu & Khôi phục", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(modifier = Modifier.height(10.dp))
@@ -376,12 +373,11 @@ fun SettingsScreen(
         }
 
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 2.dp
-            ) {
+            LanaSectionHeader("ℹ️ Thông tin ứng dụng")
+        }
+
+        item {
+            LanaGroupedCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("ℹ️ Thông tin ứng dụng", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(modifier = Modifier.height(8.dp))

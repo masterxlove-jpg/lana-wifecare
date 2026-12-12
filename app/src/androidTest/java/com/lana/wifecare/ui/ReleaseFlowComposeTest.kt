@@ -115,4 +115,21 @@ class ReleaseFlowComposeTest {
         composeRule.onNodeWithText("Lan").assertIsDisplayed()
         composeRule.onNodeWithText("Wishlist của vợ").assertIsDisplayed()
     }
+
+    @Test
+    fun bottom_navigation_exposes_five_primary_destinations() {
+        composeRule.setContent {
+            WifeCareTheme {
+                WifeCareBottomBar(
+                    currentRoute = "dashboard",
+                    onNavigate = {}
+                )
+            }
+        }
+        composeRule.onNodeWithText("Trang chủ").assertIsDisplayed()
+        composeRule.onNodeWithText("Vợ Yêu").assertIsDisplayed()
+        composeRule.onNodeWithText("Chu Kỳ").assertIsDisplayed()
+        composeRule.onNodeWithText("Kỷ Niệm").assertIsDisplayed()
+        composeRule.onNodeWithText("Bí Kíp").assertIsDisplayed()
+    }
 }

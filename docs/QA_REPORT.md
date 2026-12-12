@@ -74,3 +74,19 @@ Do not report full UI modernization complete until the five screens are redesign
 - Bí Kíp: grouped date idea, quote and rules presentation completed.
 - `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
 - Real-device visual QA remains pending because the existing release signing APK could not be replaced by a debug APK on the A17 in this session.
+
+## Integration QA - 2026-12-12
+
+- Five bottom navigation destinations present in Compose test coverage.
+- Settings remains an application route reached from the top-bar action.
+- App shell now uses semantic title, surface and navigation colors.
+- Existing onboarding, profile, cycle, anniversary, toolkit and settings routes remain in one NavHost.
+- State ownership and persisted-data callbacks were not changed during integration.
+- Clean lint/unit/debug build: BUILD SUCCESSFUL.
+
+### Pending release QA
+
+- Execute instrumentation tests on an emulator or compatible signed physical build.
+- Verify five-route back/navigation state on Samsung A17.
+- Verify light/dark/system theme across every redesigned screen.
+- Verify large text, small-width layout, rotation and app-lock resume.

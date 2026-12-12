@@ -232,12 +232,12 @@ fun WifeCareApp(mainViewModel: MainViewModel = viewModel(), onSecureFlagChanged:
     }
 
     val screenTitle = when (currentRoute) {
-        AppRoute.DASHBOARD   -> "Trang Chủ 🏠"
-        AppRoute.PROFILE     -> "Hồ Sơ Vợ Yêu 👸"
-        AppRoute.CYCLE       -> "Chu Kỳ & Tâm Lý 🩸"
-        AppRoute.ANNIVERSARY -> "Kỷ Niệm & Quà 🎉"
-        AppRoute.TOOLKIT     -> "Bí Kíp Yêu Vợ 💌"
-        AppRoute.SETTINGS    -> "Cài Đặt ⚙️"
+        AppRoute.DASHBOARD   -> "Trang chủ"
+        AppRoute.PROFILE     -> "Vợ yêu"
+        AppRoute.CYCLE       -> "Chu kỳ"
+        AppRoute.ANNIVERSARY -> "Kỷ niệm"
+        AppRoute.TOOLKIT     -> "Bí kíp"
+        AppRoute.SETTINGS    -> "Cài đặt"
         else                 -> "Lana"
     }
 
@@ -277,10 +277,10 @@ fun WifeCareApp(mainViewModel: MainViewModel = viewModel(), onSecureFlagChanged:
                             .padding(end = 16.dp)
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(RoseSoft),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("❤️", fontSize = 18.sp)
+                        Text("♥", fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             )
@@ -372,8 +372,8 @@ fun WifeCareBottomBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = RosePrimary,
-                    selectedTextColor = RosePrimary,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
