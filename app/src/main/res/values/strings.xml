@@ -1,4 +1,30 @@
 <resources>
     <string name="app_name">Lana - Trợ Thủ Yêu Vợ</string>
+    <string name="nav_dashboard">Trang chủ</string>
+    <string name="nav_profile">Vợ Yêu</string>
+    <string name="nav_cycle">Chu Kỳ</string>
+    <string name="nav_anniversary">Kỷ Niệm</string>
+    <string name="nav_toolkit">Bí Kíp</string>
+    <string name="title_dashboard">Trang Chủ 🏠</string>
+    <string name="title_profile">Hồ Sơ Vợ Yêu 👸</string>
+    <string name="title_cycle">Chu Kỳ &amp; Tâm Lý 🩸</string>
+    <string name="title_anniversary">Kỷ Niệm &amp; Quà 🎉</string>
+    <string name="title_toolkit">Bí Kíp Yêu Vợ 💌</string>
+    <string name="title_settings">Cài Đặt ⚙️</string>
+    <string name="settings_action">Cài đặt</string>
+    <string name="app_tagline">Trợ thủ yêu vợ của bạn ❤️</string>
+    <string name="placeholder_wishlist_title">Nhập tên món đồ vợ thích</string>
+    <string name="placeholder_wishlist_price">Nhập giá ước tính</string>
+    <string name="placeholder_task_title">Nhập nội dung công việc chăm sóc vợ</string>
+    <string name="placeholder_anniversary_title">Nhập tên dịp kỷ niệm</string>
+    <string name="placeholder_date">Chọn ngày</string>
+    <string name="placeholder_gift_occasion">Nhập dịp tặng quà</string>
+    <string name="placeholder_gift_name">Nhập tên món quà</string>
+    <string name="placeholder_cycle_date">Chọn ngày bắt đầu</string>
+    <string name="not_entered">Chưa nhập</string>
+    <string name="cancel">Hủy</string>
+    <string name="save">Lưu</string>
+    <string name="continue_text">Tiếp tục</string>
+    <string name="skip">Bỏ qua</string>
 </resources>
 

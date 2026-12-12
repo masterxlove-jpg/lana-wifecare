@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Lana - Wife Care Companion</string>
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_profile">Wife</string>
+    <string name="nav_cycle">Cycle</string>
+    <string name="nav_anniversary">Memories</string>
+    <string name="nav_toolkit">Toolkit</string>
+    <string name="title_dashboard">Home 🏠</string>
+    <string name="title_profile">Wife Profile 👸</string>
+    <string name="title_cycle">Cycle &amp; Mood 🩸</string>
+    <string name="title_anniversary">Memories &amp; Gifts 🎉</string>
+    <string name="title_toolkit">Love Toolkit 💌</string>
+    <string name="title_settings">Settings ⚙️</string>
+    <string name="settings_action">Settings</string>
+    <string name="app_tagline">Your personal wife-care companion ❤️</string>
+    <string name="placeholder_wishlist_title">Enter an item she would like</string>
+    <string name="placeholder_wishlist_price">Enter estimated price</string>
+    <string name="placeholder_task_title">Enter a care task</string>
+    <string name="placeholder_anniversary_title">Enter anniversary name</string>
+    <string name="placeholder_date">Select date</string>
+    <string name="placeholder_gift_occasion">Enter gift occasion</string>
+    <string name="placeholder_gift_name">Enter gift name</string>
+    <string name="placeholder_cycle_date">Select start date</string>
+    <string name="not_entered">Not entered</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="continue_text">Continue</string>
+    <string name="skip">Skip</string>
+</resources>
