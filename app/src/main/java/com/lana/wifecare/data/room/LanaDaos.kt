@@ -98,3 +98,21 @@ interface GiftLogDao {
     @Query("DELETE FROM gift_logs")
     fun clear()
 }
+
+@Dao
+interface DiaryDao {
+    @Query("SELECT * FROM diary_entries ORDER BY createdAtMillis DESC")
+    fun observe(): Flow<List<DiaryEntity>>
+
+    @Query("SELECT * FROM diary_entries ORDER BY createdAtMillis DESC")
+    fun getAll(): List<DiaryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(entity: DiaryEntity)
+
+    @Query("DELETE FROM diary_entries WHERE id = :id")
+    fun delete(id: String)
+
+    @Query("DELETE FROM diary_entries")
+    fun clear()
+}

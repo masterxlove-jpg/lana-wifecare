@@ -1,23 +1,43 @@
-=== Lana release evidence - 2026-12-11 ===
+=== Lana release evidence - 2026-12-12 ===
 
-Command:
-.\gradlew.bat clean lintDebug testDebugUnitTest assembleDebug
+Build verification command:
+.\gradlew.bat lintDebug testDebugUnitTest assembleDebug assembleRelease
 
-Result:
-- Exit code: 0
-- Duration: 2m 46s
-- BUILD SUCCESSFUL
-- Lint debug: 0 errors (report: app/build/reports/lint-results-debug.html)
-- Unit test: 27/27 pass; 0 failures; 0 errors
-- 53 actionable tasks; 53 executed
-- Debug assemble: BUILD SUCCESSFUL
-- APK: app/build/outputs/apk/debug/app-debug.apk
+Automated/build checklist:
+- R8/minify release: PASS (`isMinifyEnabled = true`; minify task completed).
+- Resource shrinking release: PASS (`isShrinkResources = true`; release resources packaged).
+- Room/Gson R8 rules: PASS configuration in app/proguard-rules.pro (release build completed).
+- Release APK crash smoke: NOT RUN YET — requires installing the signed APK on a real API device.
+- Keystore outside repository: PASS (`D:\Download\Lana-keystore\lana-release.jks`).
+- Local signing properties: PASS; project gradle.properties is ignored by Git and supplies RELEASE_STORE_* values.
+- GitHub Actions PR workflow: PASS configuration (`.github/workflows/pr-check.yml`) for lint, testDebugUnitTest and assembleDebug; remote PR execution pending.
+- Lint debug: PASS; 0 Error markers in lint-results-debug.txt; report at app/build/reports/lint-results-debug.html.
+- Unit tests: PASS; 43 tests, 0 failures, 0 errors.
+- Debug assemble: PASS; app/build/outputs/apk/debug/app-debug.apk.
+- Release assemble/signing: PASS; app/build/outputs/apk/release/app-release.apk.
+- Release SHA-256: 0BD9BAF6C4566F2FDA190DF64F38EB8171BA08FA6E28379E069F599A084A5C68.
+- R8 mappings: app/build/outputs/mapping/release/mapping.txt and resources.txt.
+- Build result: BUILD SUCCESSFUL in 6m 56s; exit code 0.
 
-Unit test suites:
-- DataManagerProfileSyncTest: 20 tests
-- DateValidationTest: 3 tests
-- CycleCalculationTest: 3 tests
-- AnniversaryMergeTest: 1 test
+Real-device checklist:
+- API 26 device: NOT RUN YET.
+- API 34 device: NOT RUN YET.
+- API 36 device: NOT RUN YET.
+- Reboot persistence + scheduled reminder: NOT RUN YET.
+- Import/export with real data: NOT RUN YET.
+- Portrait/landscape rotation: NOT RUN YET.
+- Dark mode: NOT RUN YET.
+- Large font/accessibility text size: NOT RUN YET.
+- Release APK crash smoke: NOT RUN YET.
+
+Device test step template:
+1. Install signed release APK and launch cold start.
+2. Create or import real profile, cycle, task, anniversary, wishlist, gift and diary data.
+3. Export backup, uninstall/reinstall, import backup, and verify every record.
+4. Trigger reminder, reboot device, unlock, and verify exact notification behavior.
+5. Rotate the screen on key screens and verify no state loss/crash.
+6. Enable dark mode and maximum/large font scale; verify no clipping or crash.
+7. Repeat on API 26, 34 and 36; record device model/build and APK SHA-256.
 
 === Previous evidence / source snapshot follows ===
 

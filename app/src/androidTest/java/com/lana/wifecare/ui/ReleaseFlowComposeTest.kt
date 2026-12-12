@@ -74,4 +74,14 @@ class ReleaseFlowComposeTest {
         composeRule.onNodeWithText("Xuất bản sao lưu (JSON)").assertIsDisplayed()
         composeRule.onNodeWithText("Nhập file JSON bằng SAF").assertIsDisplayed()
     }
+
+    @Test
+    fun anniversary_main_flow_exposes_reminder_and_diary() {
+        composeRule.setContent {
+            WifeCareTheme { AnniversaryScreen(profile = WifeProfile(fullName = "Lan", birthday = "1995-08-20", weddingDate = "2020-10-10")) }
+        }
+        composeRule.onNodeWithText("Thêm nhật ký").assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm ngày").performClick()
+        composeRule.onNodeWithText("Nhắc quà trước (ngày)").assertIsDisplayed()
+    }
 }

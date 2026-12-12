@@ -9,6 +9,7 @@ import com.lana.wifecare.data.WifeProfile
 import com.lana.wifecare.data.repository.AnniversaryRepository
 import com.lana.wifecare.data.repository.ProfileRepository
 import com.lana.wifecare.notification.ReminderScheduler
+import com.lana.wifecare.widget.AnniversaryWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _isOnboardingDone.value = true
             }
             ReminderScheduler.rescheduleAll(getApplication(), anniversaries)
+            AnniversaryWidgetProvider.updateAll(getApplication())
         }
     }
 
@@ -53,6 +55,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             profileRepo.saveProfile(updated)
             val anniversaries = anniversaryRepo.syncWithProfile(updated)
             ReminderScheduler.rescheduleAll(getApplication(), anniversaries)
+            AnniversaryWidgetProvider.updateAll(getApplication())
         }
     }
 

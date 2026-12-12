@@ -79,3 +79,13 @@ data class GiftLogEntity(
     val year: String,
     val reaction: String
 )
+
+@Entity(tableName = "diary_entries")
+data class DiaryEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val entryDate: String,
+    val note: String = "",
+    val imageBase64: String = "",
+    val createdAtMillis: Long
+)

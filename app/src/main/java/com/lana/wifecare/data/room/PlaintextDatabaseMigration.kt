@@ -9,7 +9,7 @@ object PlaintextDatabaseMigration {
     const val MIGRATION_MARKER = "lana_plaintext_room_migrated_v2"
 
     val tableNames = listOf(
-        "profiles", "anniversaries", "cycle_entries", "tasks", "wishlist_items", "gift_logs"
+        "profiles", "anniversaries", "cycle_entries", "tasks", "wishlist_items", "gift_logs", "diary_entries"
     )
 
     fun migrateIfNeeded(context: Context, encryptedDatabase: LanaDatabase): Boolean {

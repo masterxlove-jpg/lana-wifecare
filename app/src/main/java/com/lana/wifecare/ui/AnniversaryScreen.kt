@@ -1,6 +1,13 @@
 package com.lana.wifecare.ui
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import java.time.LocalDate
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,9 +49,11 @@ fun AnniversaryScreen(
 
     val anniversaries = uiState.anniversaries
     val gifts = uiState.gifts
+    val diaryEntries = uiState.diaryEntries
 
     var showAddDialog by remember { mutableStateOf(false) }
     var showAddGiftDialog by remember { mutableStateOf(false) }
+    var showAddDiaryDialog by remember { mutableStateOf(false) }
     var anniversaryPendingDelete by remember { mutableStateOf<AnniversaryItem?>(null) }
 
     anniversaryPendingDelete?.let { pending ->
@@ -65,6 +76,7 @@ fun AnniversaryScreen(
         var aCat by rememberSaveable { mutableStateOf("Kỷ niệm") }
         var aGift by rememberSaveable { mutableStateOf("") }
         var aNote by rememberSaveable { mutableStateOf("") }
+        var aReminderDays by rememberSaveable { mutableStateOf("7") }
 
         val isDateError = aDate.isNotBlank() && !DateUtils.isValidDate(aDate)
         val canSaveAnniversary = aTitle.isNotBlank() && DateUtils.isValidDate(aDate)
@@ -104,13 +116,21 @@ fun AnniversaryScreen(
                         label = { Text("Gợi ý quà tặng / Kế hoạch") },
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = aReminderDays,
+                        onValueChange = { value -> if (value.all { it.isDigit() }) aReminderDays = value },
+                        label = { Text("Nhắc quà trước (ngày)") },
+                        supportingText = { Text("0–365 ngày") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
                         if (canSaveAnniversary) {
-                            viewModel.addAnniversary(aTitle.trim(), aDate.trim(), aCat.trim(), aGift.trim(), aNote.trim())
+                            viewModel.addAnniversary(aTitle.trim(), aDate.trim(), aCat.trim(), aGift.trim(), aNote.trim(), aReminderDays.toIntOrNull()?.coerceIn(0, 365) ?: 7)
                             showAddDialog = false
                         }
                     },
@@ -163,6 +183,56 @@ fun AnniversaryScreen(
             dismissButton = {
                 TextButton(onClick = { showAddGiftDialog = false }) { Text("Hủy") }
             }
+        )
+    }
+
+    // Add Diary Entry Dialog
+    if (showAddDiaryDialog) {
+        var dTitle by rememberSaveable { mutableStateOf("") }
+        var dDate by rememberSaveable { mutableStateOf(LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)) }
+        var dNote by rememberSaveable { mutableStateOf("") }
+        var dImageBase64 by rememberSaveable { mutableStateOf("") }
+        val context = LocalContext.current
+        val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                runCatching {
+                    val original = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+                    if (original != null) {
+                        val scale = minOf(1f, 1200f / maxOf(original.width, original.height).toFloat())
+                        val resized = if (scale < 1f) Bitmap.createScaledBitmap(original, (original.width * scale).toInt(), (original.height * scale).toInt(), true) else original
+                        val bytes = ByteArrayOutputStream()
+                        resized.compress(Bitmap.CompressFormat.JPEG, 72, bytes)
+                        dImageBase64 = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+                    }
+                }
+            }
+        }
+
+        AlertDialog(
+            onDismissRequest = { showAddDiaryDialog = false },
+            title = { Text("Nhật ký có ảnh", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    OutlinedTextField(value = dTitle, onValueChange = { dTitle = it }, label = { Text("Tiêu đề") }, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                    DatePickerField(value = dDate, onValueChange = { dDate = it }, label = "Ngày", placeholder = "Chọn ngày")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(value = dNote, onValueChange = { dNote = it }, label = { Text("Ghi chú") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (dImageBase64.isBlank()) "Chọn ảnh" else "Đã chọn ảnh ✓")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (dTitle.isNotBlank()) {
+                        viewModel.addDiaryEntry(dTitle.trim(), dDate.trim(), dNote.trim(), dImageBase64)
+                        showAddDiaryDialog = false
+                    }
+                }, enabled = dTitle.isNotBlank()) { Text("Lưu nhật ký") }
+            },
+            dismissButton = { TextButton(onClick = { showAddDiaryDialog = false }) { Text("Hủy") } }
         )
     }
 
@@ -385,6 +455,12 @@ fun AnniversaryScreen(
                                     fontWeight = FontWeight.Medium
                                 )
                             }
+                            Text(
+                                text = "⏰ Nhắc trước ${item.reminderDaysBefore.coerceIn(0, 365)} ngày",
+                                fontSize = 11.sp,
+                                color = TextSecondary,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
 
                         IconButton(
@@ -481,6 +557,45 @@ fun AnniversaryScreen(
             }
         }
         }
+
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("📔 Nhật ký & ảnh", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { showAddDiaryDialog = true }) { Text("Thêm nhật ký", color = RosePrimary) }
+            }
+        }
+        if (diaryEntries.isEmpty()) {
+            item { EmptyStateCard(emoji = "📷", title = "Chưa có nhật ký có ảnh", subtitle = "Lưu một khoảnh khắc cùng ghi chú của bạn.", actionLabel = "+ Thêm nhật ký", onAction = { showAddDiaryDialog = true }) }
+        } else {
+            items(diaryEntries) { entry ->
+                Surface(shape = RoundedCornerShape(14.dp), color = CardBackground, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(entry.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Text(DateUtils.formatDisplayDate(entry.entryDate), fontSize = 12.sp, color = TextSecondary)
+                            }
+                            IconButton(onClick = { viewModel.deleteDiaryEntry(entry.id) }, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa nhật ký", tint = TextMuted)
+                            }
+                        }
+                        if (entry.note.isNotBlank()) Text(entry.note, modifier = Modifier.padding(top = 6.dp), color = TextPrimary)
+                        if (entry.imageBase64.isNotBlank()) {
+                            val bitmap = remember(entry.imageBase64) {
+                                runCatching { BitmapFactory.decodeByteArray(Base64.decode(entry.imageBase64, Base64.DEFAULT), 0, Base64.decode(entry.imageBase64, Base64.DEFAULT).size) }.getOrNull()
+                            }
+                            bitmap?.let {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Image(bitmap = it.asImageBitmap(), contentDescription = "Ảnh nhật ký", modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(20.dp)) }
     }
 }
 

@@ -9,6 +9,7 @@ import com.lana.wifecare.data.DrinkOrder
 import com.lana.wifecare.data.GiftRecord
 import com.lana.wifecare.data.WishlistItem
 import com.lana.wifecare.data.WifeProfile
+import com.lana.wifecare.data.DiaryEntry
 
 fun WifeProfile.toEntity(): ProfileEntity = ProfileEntity(
     fullName = fullName ?: "",
@@ -88,3 +89,5 @@ fun WishlistItem.toEntity(): WishlistEntity = WishlistEntity(id, title, estimate
 fun WishlistEntity.toItem(): WishlistItem = WishlistItem(id, title, estimatedPrice, category, note, isPurchased)
 fun GiftRecord.toEntity(): GiftLogEntity = GiftLogEntity(id, occasion, giftName, year, reaction)
 fun GiftLogEntity.toRecord(): GiftRecord = GiftRecord(id, occasion, giftName, year, reaction)
+fun DiaryEntry.toEntity(): DiaryEntity = DiaryEntity(id, title, entryDate, note, imageBase64, createdAtMillis)
+fun DiaryEntity.toEntry(): DiaryEntry = DiaryEntry(id, title, entryDate, note, imageBase64, createdAtMillis)

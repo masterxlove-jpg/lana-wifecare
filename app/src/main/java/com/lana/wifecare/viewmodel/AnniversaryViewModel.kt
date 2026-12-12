@@ -5,11 +5,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.lana.wifecare.data.AnniversaryItem
 import com.lana.wifecare.data.DataManager
+import com.lana.wifecare.data.DiaryEntry
 import com.lana.wifecare.data.GiftRecord
 import com.lana.wifecare.data.WifeProfile
 import com.lana.wifecare.data.repository.AnniversaryRepository
 import com.lana.wifecare.data.repository.GiftRepository
 import com.lana.wifecare.data.repository.ProfileRepository
+import com.lana.wifecare.notification.ReminderScheduler
+import com.lana.wifecare.widget.AnniversaryWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +23,8 @@ import kotlinx.coroutines.launch
 
 data class AnniversaryUiState(
     val anniversaries: List<AnniversaryItem> = emptyList(),
-    val gifts: List<GiftRecord> = emptyList()
+    val gifts: List<GiftRecord> = emptyList(),
+    val diaryEntries: List<DiaryEntry> = emptyList()
 )
 
 class AnniversaryViewModel(application: Application) : AndroidViewModel(application) {
@@ -36,11 +40,13 @@ class AnniversaryViewModel(application: Application) : AndroidViewModel(applicat
             combine(
                 ProfileRepository(dataManager).observeProfile(),
                 anniversaryRepo.observeAnniversaries(),
-                giftRepo.observeGiftRecords()
-            ) { profile, _, gifts ->
+                giftRepo.observeGiftRecords(),
+                dataManager.observeDiaryEntries()
+            ) { profile, _, gifts, diaryEntries ->
                 AnniversaryUiState(
                     anniversaries = anniversaryRepo.syncWithProfile(profile),
-                    gifts = gifts
+                    gifts = gifts,
+                    diaryEntries = diaryEntries
                 )
             }.distinctUntilChanged().collect { state ->
                 _uiState.value = state
@@ -52,15 +58,18 @@ class AnniversaryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.value = AnniversaryUiState(
                 anniversaries = anniversaryRepo.syncWithProfile(profile),
-                gifts = giftRepo.getGiftRecords()
+                gifts = giftRepo.getGiftRecords(),
+                diaryEntries = dataManager.getDiaryEntries()
             )
         }
     }
 
-    fun addAnniversary(title: String, date: String, category: String, giftIdea: String, note: String) {
+    fun addAnniversary(title: String, date: String, category: String, giftIdea: String, note: String, reminderDaysBefore: Int = 7) {
         viewModelScope.launch(Dispatchers.IO) {
-            val updated = anniversaryRepo.addAnniversary(title, date, category, giftIdea, note)
+            val updated = anniversaryRepo.addAnniversary(title, date, category, giftIdea, note, reminderDaysBefore)
             _uiState.value = _uiState.value.copy(anniversaries = updated)
+            ReminderScheduler.rescheduleAll(getApplication(), updated)
+            AnniversaryWidgetProvider.updateAll(getApplication())
         }
     }
 
@@ -68,6 +77,8 @@ class AnniversaryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch(Dispatchers.IO) {
             val updated = anniversaryRepo.deleteAnniversary(id)
             _uiState.value = _uiState.value.copy(anniversaries = updated)
+            ReminderScheduler.rescheduleAll(getApplication(), updated)
+            AnniversaryWidgetProvider.updateAll(getApplication())
         }
     }
 
@@ -75,6 +86,20 @@ class AnniversaryViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch(Dispatchers.IO) {
             val updated = giftRepo.addGiftRecord(occasion, giftName, year, reaction)
             _uiState.value = _uiState.value.copy(gifts = updated)
+        }
+    }
+
+    fun addDiaryEntry(title: String, entryDate: String, note: String, imageBase64: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val updated = dataManager.addDiaryEntry(title, entryDate, note, imageBase64)
+            _uiState.value = _uiState.value.copy(diaryEntries = updated)
+        }
+    }
+
+    fun deleteDiaryEntry(id: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val updated = dataManager.deleteDiaryEntry(id)
+            _uiState.value = _uiState.value.copy(diaryEntries = updated)
         }
     }
 

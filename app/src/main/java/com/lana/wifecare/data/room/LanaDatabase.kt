@@ -6,6 +6,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import net.sqlcipher.database.SupportFactory
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -14,9 +16,10 @@ import net.sqlcipher.database.SupportFactory
         CycleEntryEntity::class,
         TaskEntity::class,
         WishlistEntity::class,
-        GiftLogEntity::class
+        GiftLogEntity::class,
+        DiaryEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class LanaDatabase : RoomDatabase() {
@@ -26,6 +29,7 @@ abstract class LanaDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun wishlistDao(): WishlistDao
     abstract fun giftLogDao(): GiftLogDao
+    abstract fun diaryDao(): DiaryDao
 
     companion object {
         @Volatile private var instance: LanaDatabase? = null
@@ -41,6 +45,7 @@ abstract class LanaDatabase : RoomDatabase() {
             if (isRobolectric || android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) {
                 val db = Room.inMemoryDatabaseBuilder(appContext, LanaDatabase::class.java)
                     .allowMainThreadQueries()
+                    .addMigrations(MIGRATION_1_2)
                     .build()
                 PlaintextDatabaseMigration.migrateIfNeeded(appContext, db)
                 return db
@@ -57,6 +62,7 @@ abstract class LanaDatabase : RoomDatabase() {
                         LanaDatabase::class.java,
                         "lana_room_encrypted_v2"
                     ).allowMainThreadQueries()
+                        .addMigrations(MIGRATION_1_2)
                     val key = DatabaseKeyStore.getOrCreateKey(appContext)
                     val passphrase = Base64.encodeToString(key, Base64.NO_WRAP)
                     builder.openHelperFactory(SupportFactory(passphrase.toByteArray(Charsets.UTF_8))).build()
@@ -67,5 +73,11 @@ abstract class LanaDatabase : RoomDatabase() {
                 }
             }
         }
+    }
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("CREATE TABLE IF NOT EXISTS `diary_entries` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `entryDate` TEXT NOT NULL, `note` TEXT NOT NULL, `imageBase64` TEXT NOT NULL, `createdAtMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))")
     }
 }

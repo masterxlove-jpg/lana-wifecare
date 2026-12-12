@@ -6,18 +6,19 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 
 data class LanaBackupPayload(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 2,
     val profile: WifeProfile = WifeProfile(),
     val cycleData: CycleData = CycleData(),
     val tasks: List<DailyCareTask> = emptyList(),
     val anniversaries: List<AnniversaryItem> = emptyList(),
     val wishlist: List<WishlistItem> = emptyList(),
-    val gifts: List<GiftRecord> = emptyList()
+    val gifts: List<GiftRecord> = emptyList(),
+    val diaryEntries: List<DiaryEntry> = emptyList()
 )
 
 object BackupManager {
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
 
     fun exportJson(context: Context): String {
         val dm = DataManager(context)
@@ -28,7 +29,8 @@ object BackupManager {
             tasks = dm.getDailyTasks(),
             anniversaries = dm.getAnniversaries(),
             wishlist = dm.getWishlist(),
-            gifts = dm.getGiftRecords()
+            gifts = dm.getGiftRecords(),
+            diaryEntries = dm.getDiaryEntries()
         )
         return gson.toJson(payload)
     }
@@ -37,11 +39,11 @@ object BackupManager {
         if (rawJson.isBlank()) return null
         return runCatching {
             val root = com.google.gson.JsonParser.parseString(rawJson).asJsonObject
-            val required = listOf("schemaVersion", "profile", "cycleData", "tasks", "anniversaries", "wishlist", "gifts")
+            val required = listOf("schemaVersion", "profile", "cycleData", "tasks", "anniversaries", "wishlist", "gifts", "diaryEntries")
             if (required.any { !root.has(it) || root.get(it).isJsonNull }) return null
             if (!root.get("schemaVersion").isJsonPrimitive || !root.get("schemaVersion").asJsonPrimitive.isNumber) return null
             if (root.get("schemaVersion").asInt != SCHEMA_VERSION) return null
-            val arrays = listOf("tasks", "anniversaries", "wishlist", "gifts")
+            val arrays = listOf("tasks", "anniversaries", "wishlist", "gifts", "diaryEntries")
             if (arrays.any { !root.get(it).isJsonArray }) return null
             if (!root.get("profile").isJsonObject || !root.get("cycleData").isJsonObject) return null
 
@@ -61,7 +63,8 @@ object BackupManager {
                 payload.tasks,
                 payload.anniversaries,
                 payload.wishlist,
-                payload.gifts
+                payload.gifts,
+                payload.diaryEntries
             )
             true
         }.getOrDefault(false)

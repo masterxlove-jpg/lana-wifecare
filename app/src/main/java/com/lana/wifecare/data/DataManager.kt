@@ -462,10 +462,10 @@ class DataManager(context: Context) {
         return merged
     }
 
-    fun addAnniversary(title: String, date: String, category: String, giftIdea: String, note: String): List<AnniversaryItem> {
+    fun addAnniversary(title: String, date: String, category: String, giftIdea: String, note: String, reminderDaysBefore: Int = 7): List<AnniversaryItem> {
         if (title.isBlank() || date.isBlank()) return getAnniversaries()
         val list = getAnniversaries().toMutableList()
-        list.add(AnniversaryItem(title = title.trim(), date = date.trim(), category = category.trim().ifBlank { "Kỷ niệm" }, giftIdea = giftIdea.trim(), note = note.trim(), source = AnniversarySource.CUSTOM))
+        list.add(AnniversaryItem(title = title.trim(), date = date.trim(), category = category.trim().ifBlank { "Kỷ niệm" }, reminderDaysBefore = reminderDaysBefore.coerceIn(0, 365), giftIdea = giftIdea.trim(), note = note.trim(), source = AnniversarySource.CUSTOM))
         saveAnniversaries(list)
         return list
     }
@@ -524,11 +524,27 @@ class DataManager(context: Context) {
         return list
     }
 
+    // Diary Entries
+    fun getDiaryEntries(): List<DiaryEntry> = repository.getDiary()
+    fun saveDiaryEntries(entries: List<DiaryEntry>) = repository.replaceDiary(entries)
+    fun addDiaryEntry(title: String, entryDate: String, note: String, imageBase64: String): List<DiaryEntry> {
+        if (title.isBlank()) return getDiaryEntries()
+        val entries = getDiaryEntries().toMutableList()
+        entries.add(DiaryEntry(title = title.trim(), entryDate = entryDate.trim(), note = note.trim(), imageBase64 = imageBase64))
+        saveDiaryEntries(entries)
+        return entries
+    }
+    fun deleteDiaryEntry(id: String): List<DiaryEntry> {
+        repository.deleteDiary(id)
+        return getDiaryEntries()
+    }
+    fun observeDiaryEntries(): Flow<List<DiaryEntry>> = repository.observeDiary()
+
     fun clearAllRoomData() = repository.clearAll()
 
     // Import transaction/clear Room
-    fun importBackup(profile: WifeProfile, cycle: CycleData, tasks: List<DailyCareTask>, anniversaries: List<AnniversaryItem>, wishlist: List<WishlistItem>, gifts: List<GiftRecord>) {
-        repository.importBackup(profile, cycle, tasks, anniversaries, wishlist, gifts)
+    fun importBackup(profile: WifeProfile, cycle: CycleData, tasks: List<DailyCareTask>, anniversaries: List<AnniversaryItem>, wishlist: List<WishlistItem>, gifts: List<GiftRecord>, diary: List<DiaryEntry>) {
+        repository.importBackup(profile, cycle, tasks, anniversaries, wishlist, gifts, diary)
     }
 
     // Helper Calculations

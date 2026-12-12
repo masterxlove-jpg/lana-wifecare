@@ -7,10 +7,10 @@ import org.junit.Test
 
 class BackupValidationTest {
     private fun validJson() = """{
-      "schemaVersion":1,
+      "schemaVersion":2,
       "profile":{"fullName":"Lan","drinkOrder":{},"sizes":{}},
       "cycleData":{"lastPeriodDate":"","cycleLengthDays":0,"periodDurationDays":0,"currentMood":"","notes":""},
-      "tasks":[],"anniversaries":[],"wishlist":[],"gifts":[]
+      "tasks":[],"anniversaries":[],"wishlist":[],"gifts":[],"diaryEntries":[]
     }""".trimIndent()
 
     @Test fun validSchemaPasses() {
@@ -26,6 +26,6 @@ class BackupValidationTest {
     }
 
     @Test fun unknownSchemaFails() {
-        assertNull(BackupManager.validateJson(validJson().replace("\"schemaVersion\":1", "\"schemaVersion\":999")))
+        assertNull(BackupManager.validateJson(validJson().replace("\"schemaVersion\":2", "\"schemaVersion\":999")))
     }
 }

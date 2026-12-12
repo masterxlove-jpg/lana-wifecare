@@ -6,6 +6,7 @@ import com.lana.wifecare.data.DailyCareTask
 import com.lana.wifecare.data.GiftRecord
 import com.lana.wifecare.data.WishlistItem
 import com.lana.wifecare.data.WifeProfile
+import com.lana.wifecare.data.DiaryEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -45,6 +46,16 @@ class LanaRepository(private val db: LanaDatabase) {
         db.runInTransaction { db.giftLogDao().clear(); db.giftLogDao().insertAll(items.map { it.toEntity() }) }
     }
 
+    fun observeDiary(): Flow<List<DiaryEntry>> = db.diaryDao().observe().map { list -> list.map { it.toEntry() } }
+    fun getDiary(): List<DiaryEntry> = db.diaryDao().getAll().map { it.toEntry() }
+    fun replaceDiary(items: List<DiaryEntry>) {
+        db.runInTransaction {
+            db.diaryDao().clear()
+            items.forEach { db.diaryDao().insert(it.toEntity()) }
+        }
+    }
+    fun deleteDiary(id: String) = db.diaryDao().delete(id)
+
     fun clearAll() {
         db.runInTransaction {
             db.profileDao().clear()
@@ -53,10 +64,11 @@ class LanaRepository(private val db: LanaDatabase) {
             db.taskDao().clear()
             db.wishlistDao().clear()
             db.giftLogDao().clear()
+            db.diaryDao().clear()
         }
     }
 
-    fun importBackup(profile: WifeProfile, cycle: CycleData, tasks: List<DailyCareTask>, anniversaries: List<AnniversaryItem>, wishlist: List<WishlistItem>, gifts: List<GiftRecord>) {
+    fun importBackup(profile: WifeProfile, cycle: CycleData, tasks: List<DailyCareTask>, anniversaries: List<AnniversaryItem>, wishlist: List<WishlistItem>, gifts: List<GiftRecord>, diary: List<DiaryEntry>) {
         db.runInTransaction {
             db.profileDao().insert(profile.toEntity())
             db.cycleDao().insert(cycle.toEntity())
@@ -64,6 +76,7 @@ class LanaRepository(private val db: LanaDatabase) {
             db.anniversaryDao().clear(); db.anniversaryDao().insertAll(anniversaries.map { it.toEntity() })
             db.wishlistDao().clear(); db.wishlistDao().insertAll(wishlist.map { it.toEntity() })
             db.giftLogDao().clear(); db.giftLogDao().insertAll(gifts.map { it.toEntity() })
+            db.diaryDao().clear(); diary.forEach { db.diaryDao().insert(it.toEntity()) }
         }
     }
 }

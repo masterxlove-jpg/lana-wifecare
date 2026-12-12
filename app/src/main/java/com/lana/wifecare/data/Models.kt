@@ -142,3 +142,12 @@ data class DateIdea(
     val budget: String = "Vừa phải"
 )
 
+data class DiaryEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val entryDate: String,
+    val note: String = "",
+    val imageBase64: String = "",
+    val createdAtMillis: Long = System.currentTimeMillis()
+)
+
