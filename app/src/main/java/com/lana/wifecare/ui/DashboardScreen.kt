@@ -26,13 +26,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lana.wifecare.data.*
 import com.lana.wifecare.theme.*
 import com.lana.wifecare.ui.components.ConfirmDeleteDialog
 import com.lana.wifecare.ui.components.EmptyStateCard
 import com.lana.wifecare.viewmodel.DashboardViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,10 +46,6 @@ fun DashboardScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(profile) {
-        viewModel.refresh(profile)
-    }
 
     val tasks = uiState.tasks
     val dayOfCycle = uiState.dayOfCycle
@@ -99,7 +95,7 @@ fun DashboardScreen(
                         value = newTaskTitle,
                         onValueChange = { newTaskTitle = it },
                         label = { Text("Nội dung công việc") },
-                        placeholder = { Text("Ví dụ: Mua hoa tươi, bóp chân cho vợ...") },
+                        placeholder = { Text("Nhập nội dung công việc chăm sóc vợ") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(10.dp))

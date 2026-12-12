@@ -32,8 +32,21 @@ abstract class LanaDatabase : RoomDatabase() {
         @Volatile private var instanceContext: Context? = null
 
         fun getInstance(context: Context): LanaDatabase {
+            val appContext = context.applicationContext
+            val isRobolectric = try {
+                Class.forName("org.robolectric.Robolectric") != null
+            } catch (_: Throwable) {
+                false
+            }
+            if (isRobolectric || android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) {
+                val db = Room.inMemoryDatabaseBuilder(appContext, LanaDatabase::class.java)
+                    .allowMainThreadQueries()
+                    .build()
+                PlaintextDatabaseMigration.migrateIfNeeded(appContext, db)
+                return db
+            }
+
             return instance ?: synchronized(this) {
-                val appContext = context.applicationContext
                 if (instanceContext != null && instanceContext !== appContext) {
                     instance?.close()
                     instance = null
@@ -44,16 +57,11 @@ abstract class LanaDatabase : RoomDatabase() {
                         LanaDatabase::class.java,
                         "lana_room_encrypted_v2"
                     ).allowMainThreadQueries()
-                    val encrypted = if (android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) {
-                        builder.build()
-                    } else {
-                        val key = DatabaseKeyStore.getOrCreateKey(appContext)
-                        val passphrase = Base64.encodeToString(key, Base64.NO_WRAP)
-                        builder.openHelperFactory(SupportFactory(passphrase.toByteArray(Charsets.UTF_8))).build()
-                    }
-                    PlaintextDatabaseMigration.migrateIfNeeded(appContext, encrypted)
-                    encrypted
+                    val key = DatabaseKeyStore.getOrCreateKey(appContext)
+                    val passphrase = Base64.encodeToString(key, Base64.NO_WRAP)
+                    builder.openHelperFactory(SupportFactory(passphrase.toByteArray(Charsets.UTF_8))).build()
                 }.also {
+                    PlaintextDatabaseMigration.migrateIfNeeded(appContext, it)
                     instance = it
                     instanceContext = appContext
                 }

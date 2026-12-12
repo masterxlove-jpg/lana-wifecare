@@ -18,6 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 data class DashboardUiState(
@@ -40,27 +42,32 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
-    fun refresh(profile: WifeProfile) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val cycleData = cycleRepo.getCycleData()
-            val (dayOfCycle, phaseInfo) = cycleRepo.calculateCycleInfo(cycleData)
-            val tasks = taskRepo.getDailyTasks()
-            val anniversaries = anniversaryRepo.syncWithProfile(profile)
-            val upcoming = anniversaries
-                .filter { it.date.isNotBlank() }
-                .minByOrNull { anniversaryRepo.calculateDaysUntilNext(it.date) }
-            val daysUntil = upcoming?.let { anniversaryRepo.calculateDaysUntilNext(it.date) } ?: 0L
-            val daysTogether = profileRepo.calculateDaysTogether(profile.datingStartDate)
-
-            _uiState.value = DashboardUiState(
-                cycleData = cycleData,
-                dayOfCycle = dayOfCycle,
-                cyclePhaseInfo = phaseInfo,
-                tasks = tasks,
-                upcomingAnniversary = upcoming,
-                daysUntilUpcoming = daysUntil,
-                daysTogether = daysTogether
-            )
+    init {
+        viewModelScope.launch {
+            combine(
+                profileRepo.observeProfile(),
+                cycleRepo.observeCycleData(),
+                taskRepo.observeTasks(),
+                anniversaryRepo.observeAnniversaries()
+            ) { profile, cycleData, tasks, _ ->
+                val anniversaries = anniversaryRepo.syncWithProfile(profile)
+                val (dayOfCycle, phaseInfo) = cycleRepo.calculateCycleInfo(cycleData)
+                val upcoming = anniversaries
+                    .filter { it.date.isNotBlank() }
+                    .minByOrNull { anniversaryRepo.calculateDaysUntilNext(it.date) }
+                val daysUntil = upcoming?.let { anniversaryRepo.calculateDaysUntilNext(it.date) } ?: 0L
+                DashboardUiState(
+                    cycleData = cycleData,
+                    dayOfCycle = dayOfCycle,
+                    cyclePhaseInfo = phaseInfo,
+                    tasks = tasks,
+                    upcomingAnniversary = upcoming,
+                    daysUntilUpcoming = daysUntil,
+                    daysTogether = profileRepo.calculateDaysTogether(profile.datingStartDate)
+                )
+            }.distinctUntilChanged().collect { state ->
+                _uiState.value = state
+            }
         }
     }
 

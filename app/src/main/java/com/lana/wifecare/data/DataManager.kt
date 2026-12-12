@@ -18,6 +18,7 @@ import com.lana.wifecare.data.room.toRecord
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.Flow
 
 class DataManager(context: Context) {
     companion object {
@@ -386,6 +387,7 @@ class DataManager(context: Context) {
             )
         )
         if (isLegacySampleProfile(normalized)) {
+            clearLegacyData()
             repository.saveProfile(WifeProfile())
             return WifeProfile()
         }
@@ -397,7 +399,14 @@ class DataManager(context: Context) {
     }
 
     // Cycle Data
-    fun getCycleData(): CycleData = repository.getCycle()
+    fun getCycleData(): CycleData {
+        val json = prefs.getString("key_cycle", null)
+        if (!json.isNullOrBlank()) {
+            val legacyCycle = try { gson.fromJson(json, CycleData::class.java) } catch (_: Exception) { null }
+            if (legacyCycle != null && legacyCycle.lastPeriodDate.isNotBlank()) return legacyCycle
+        }
+        return repository.getCycle()
+    }
     fun saveCycleData(cycleData: CycleData) = repository.saveCycle(cycleData)
 
     // Daily Tasks
@@ -422,9 +431,10 @@ class DataManager(context: Context) {
 
     // Anniversaries
     fun getAnniversaries(): List<AnniversaryItem> {
-        val storedItems = try { repository.getAnniversaries() } catch (_: Exception) {
+        var storedItems = try { repository.getAnniversaries() } catch (_: Exception) { emptyList() }
+        if (storedItems.isEmpty()) {
             val json = prefs.getString("key_anniversaries", null)
-            if (json.isNullOrBlank()) emptyList() else try {
+            storedItems = if (json.isNullOrBlank()) emptyList() else try {
                 val type = object : TypeToken<List<AnniversaryItem>>() {}.type
                 gson.fromJson<List<AnniversaryItem>>(json, type) ?: emptyList()
             } catch (_: Exception) { emptyList() }
@@ -439,9 +449,10 @@ class DataManager(context: Context) {
     fun saveAnniversaries(items: List<AnniversaryItem>) = repository.replaceAnniversaries(items)
 
     fun syncAnniversariesWithProfile(profile: WifeProfile): List<AnniversaryItem> {
-        val storedItems = try { repository.getAnniversaries() } catch (_: Exception) {
+        var storedItems = try { repository.getAnniversaries() } catch (_: Exception) { emptyList() }
+        if (storedItems.isEmpty()) {
             val json = prefs.getString("key_anniversaries", null)
-            if (json.isNullOrBlank()) emptyList() else try {
+            storedItems = if (json.isNullOrBlank()) emptyList() else try {
                 val type = object : TypeToken<List<AnniversaryItem>>() {}.type
                 gson.fromJson<List<AnniversaryItem>>(json, type) ?: emptyList()
             } catch (_: Exception) { emptyList() }
@@ -466,7 +477,16 @@ class DataManager(context: Context) {
     }
 
     // Wishlist
-    fun getWishlist(): List<WishlistItem> = repository.getWishlist()
+    fun getWishlist(): List<WishlistItem> {
+        val roomItems = repository.getWishlist()
+        if (roomItems.isNotEmpty()) return roomItems
+        val json = prefs.getString("key_wishlist", null)
+        if (json.isNullOrBlank()) return roomItems
+        return try {
+            val type = object : TypeToken<List<WishlistItem>>() {}.type
+            gson.fromJson<List<WishlistItem>>(json, type) ?: roomItems
+        } catch (_: Exception) { roomItems }
+    }
     fun saveWishlist(items: List<WishlistItem>) = repository.replaceWishlist(items)
     fun addWishlistItem(title: String, estimatedPrice: String, category: String, note: String): List<WishlistItem> {
         val list = getWishlist().toMutableList()
@@ -486,7 +506,16 @@ class DataManager(context: Context) {
     }
 
     // Gift History
-    fun getGiftRecords(): List<GiftRecord> = repository.getGifts()
+    fun getGiftRecords(): List<GiftRecord> {
+        val roomItems = repository.getGifts()
+        if (roomItems.isNotEmpty()) return roomItems
+        val json = prefs.getString("key_gifts", null)
+        if (json.isNullOrBlank()) return roomItems
+        return try {
+            val type = object : TypeToken<List<GiftRecord>>() {}.type
+            gson.fromJson<List<GiftRecord>>(json, type) ?: roomItems
+        } catch (_: Exception) { roomItems }
+    }
     fun saveGiftRecords(records: List<GiftRecord>) = repository.replaceGifts(records)
     fun addGiftRecord(occasion: String, giftName: String, year: String, reaction: String): List<GiftRecord> {
         val list = getGiftRecords().toMutableList()
@@ -620,5 +649,13 @@ class DataManager(context: Context) {
             emptyList()
         }
     }
+
+    // Observers
+    fun observeProfile(): Flow<WifeProfile> = repository.observeProfile()
+    fun observeAnniversaries(): Flow<List<AnniversaryItem>> = repository.observeAnniversaries()
+    fun observeCycleData(): Flow<CycleData> = repository.observeCycle()
+    fun observeDailyTasks(): Flow<List<DailyCareTask>> = repository.observeTasks()
+    fun observeWishlist(): Flow<List<WishlistItem>> = repository.observeWishlist()
+    fun observeGiftRecords(): Flow<List<GiftRecord>> = repository.observeGifts()
 }
 

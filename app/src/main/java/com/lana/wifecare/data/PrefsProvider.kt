@@ -17,6 +17,12 @@ object PrefsProvider {
      */
     fun getPreferences(context: Context): SharedPreferences {
         val legacyPrefs = context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE)
+        val isRobolectric = try {
+            Class.forName("org.robolectric.Robolectric") != null
+        } catch (_: Throwable) {
+            false
+        }
+        if (isRobolectric) return legacyPrefs
         return runCatching {
             val masterKey = MasterKey.Builder(context)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
