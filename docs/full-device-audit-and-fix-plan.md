@@ -214,3 +214,18 @@ Lộ trình an toàn:
 - Chạy compile/lint/unit test/assemble.
 - Trigger signed release workflow.
 - Cài APK mới lên Samsung A17 và repeat test Chu Kỳ.
+
+## 9. Kết quả triển khai Pha 1-5
+
+- Pha 1: hoàn thành cycle setup guard và safe progress helper.
+- Pha 2: hoàn thành spacing, shape và reusable grouped components.
+- Pha 3: hoàn thành pilot redesign cho Dashboard, Chu Kỳ và bottom navigation.
+- Pha 4: hoàn thành migration nền cho Profile, Anniversary, Toolkit và Cài Đặt theo Material 3 semantic roles.
+- Pha 5:
+  - `lintDebug testDebugUnitTest assembleDebug`: BUILD SUCCESSFUL.
+  - Signed GitHub Actions run `48943062382`: BUILD SUCCESSFUL.
+  - Signed release APK đã build thành công bằng Gradle và cài lên Samsung SM-A175F.
+  - QA mở Chu Kỳ: hiển thị setup state `Thiết lập chu kỳ của vợ`, app process vẫn sống.
+  - Crash buffer sau fix không còn `IllegalArgumentException: current must not be NaN`.
+
+Commit triển khai chính: `be02416 fix: guard cycle setup and modernize navigation UI`
